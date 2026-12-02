@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { getReturnEligibility } from "@/lib/orders";
+import { refundOrderPayment, refundPayment } from "@/lib/razorpay.server";
+
+describe("7-Day Return Policy Eligibility", () => {
+  it("allows return within 7 days of delivery", () => {
+    const deliveredAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
+    const eligibility = getReturnEligibility({
+      order_status: "delivered",
+      delivered_at: deliveredAt,
+      created_at: deliveredAt,
+    });
+
+    expect(eligibility.eligible).toBe(true);
+    expect(eligibility.isExpired).toBe(false);
+    expect(eligibility.daysRemaining).toBe(5);
+    expect(eligibility.statusLabel).toContain("5 days left");
+  });
+
+  it("marks return as expired when delivery was more than 7 days ago", () => {
+    const deliveredAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(); // 8 days ago
+    const eligibility = getReturnEligibility({
+      order_status: "delivered",
+      delivered_at: deliveredAt,
+      created_at: deliveredAt,
+    });
+
+    expect(eligibility.eligible).toBe(false);
+    expect(eligibility.isExpired).toBe(true);
+    expect(eligibility.statusLabel).toContain("expired");
+  });
+
+  it("does not allow return for orders not yet delivered", () => {
+    const processingEligibility = getReturnEligibility({
+      order_status: "processing",
+      delivered_at: null,
+      created_at: new Date().toISOString(),
+    });
+
+    expect(processingEligibility.eligible).toBe(false);
+
+    const shippedEligibility = getReturnEligibility({
+      order_status: "shipped",
+      delivered_at: null,
+      created_at: new Date().toISOString(),
+    });
+
+    expect(shippedEligibility.eligible).toBe(false);
+  });
+});
+
+describe("Razorpay Refund Processing", () => {
+  it("generates simulated refund in test mode", async () => {
+    const refund = await refundPayment("pay_test_saree_order", 4500000, {
+      reason: "Customer order cancellation",
+    });
+
+    expect(refund.id).toMatch(/^rfnd_test_/);
+    expect(refund.amount).toBe(4500000);
+    expect(refund.status).toBe("processed");
+    expect(refund.currency).toBe("INR");
+  });
+
+  it("refunds full order payment back to source account", async () => {
+    const res = await refundOrderPayment({
+      gatewayOrderId: "order_test_123",
+      paymentGatewayId: "pay_test_456",
+      amountInPaise: 320000,
+      reason: "Customer requested cancellation",
+    });
+
+    expect(res.ok).toBe(true);
+    expect(res.refundId).toMatch(/^rfnd_test_/);
+    expect(res.amount).toBe(320000);
+  });
+});

@@ -1,0 +1,564 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Banknote, CreditCard, Landmark, Lock, Smartphone, Wallet } from "lucide-react";
+import { PageShell } from "@/components/site/PageShell";
+import { useRequireAuth } from "@/components/site/useRequireAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCart } from "@/lib/cart";
+import { useCoupon } from "@/lib/coupon";
+import { productsQuery } from "@/lib/products";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  codAllowed,
+  COD_MAX_TOTAL,
+  formatINR,
+  isValidIndianPincode,
+  priceBreakdown,
+} from "@/lib/pricing";
+import { confirmPayment, createVerifiedOrder, getPaymentOptions } from "@/lib/orders.functions";
+import { openRazorpay } from "@/lib/razorpay";
+import type { PaymentMethod, ShippingAddress } from "@/lib/types";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout | Rivaaz (रिवाज़)" },
+      {
+        name: "description",
+        content:
+          "Securely complete your Rivaaz order with UPI, cards, net banking, wallets or Cash on Delivery.",
+      },
+      { property: "og:title", content: "Checkout | Rivaaz (रिवाज़)" },
+      { property: "og:description", content: "Secure checkout for handloom and heirloom sarees." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: CheckoutPage,
+});
+
+const COUNTRIES = [
+  ["IN", "India"],
+  ["US", "United States"],
+  ["GB", "United Kingdom"],
+  ["AE", "United Arab Emirates"],
+  ["SG", "Singapore"],
+  ["CA", "Canada"],
+  ["AU", "Australia"],
+] as const;
+
+const METHODS: { id: PaymentMethod; label: string; note: string; icon: typeof Smartphone }[] = [
+  { id: "upi", label: "UPI", note: "GPay, PhonePe, Paytm, BHIM, UPI ID or QR", icon: Smartphone },
+  {
+    id: "card",
+    label: "Credit & Debit cards",
+    note: "Visa, Mastercard, RuPay, Amex",
+    icon: CreditCard,
+  },
+  { id: "netbanking", label: "Net banking", note: "All major Indian banks", icon: Landmark },
+  {
+    id: "wallet",
+    label: "Wallets, EMI & Pay Later",
+    note: "Ideal for Royal Couture pieces",
+    icon: Wallet,
+  },
+  {
+    id: "cod",
+    label: "Cash on Delivery",
+    note: `India only, orders up to ${formatINR(COD_MAX_TOTAL)}`,
+    icon: Banknote,
+  },
+];
+
+const field =
+  "h-11 rounded-none border-hairline bg-transparent text-champagne placeholder:text-champagne/40";
+
+function CheckoutPage() {
+  const { user, ready } = useRequireAuth("/checkout");
+  const navigate = useNavigate();
+  const { lines, clear } = useCart();
+  const { coupon, apply: applyCoupon, clear: clearCoupon, error: couponError } = useCoupon();
+  const [checkoutCouponCode, setCheckoutCouponCode] = useState("");
+  const { data: products = [], isLoading } = useQuery(productsQuery());
+  const { data: payOpts } = useQuery({
+    queryKey: ["payment-options"],
+    queryFn: () => getPaymentOptions(),
+  });
+  const online = payOpts?.online ?? false;
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [addr, setAddr] = useState<ShippingAddress>({
+    line1: "",
+    line2: "",
+    city: "",
+    state: "",
+    pincode: "",
+    country: "IN",
+  });
+  const [method, setMethod] = useState<PaymentMethod>("upi");
+  const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState(false);
+
+  // Prefill from the account and the most recent order's address.
+  useEffect(() => {
+    if (!user) return;
+    setEmail((e) => e || user.email || "");
+    supabase
+      .from("orders")
+      .select("customer_name, customer_phone, shipping_address")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) {
+          const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+          if (meta["full_name"]) setName((n) => n || String(meta["full_name"]));
+          if (meta["phone"]) setPhone((v) => v || String(meta["phone"]));
+          setAddr((a) => ({
+            ...a,
+            city: a.city || (typeof meta["city"] === "string" ? meta["city"] : ""),
+            state: a.state || (typeof meta["state"] === "string" ? meta["state"] : ""),
+            pincode: a.pincode || (typeof meta["pincode"] === "string" ? meta["pincode"] : ""),
+          }));
+
+          supabase
+            .from("profiles")
+            .select("full_name, phone")
+            .eq("id", user.id)
+            .maybeSingle()
+            .then(({ data: p }) => {
+              if (p) {
+                setName((n) => n || p.full_name || "");
+                setPhone((v) => v || p.phone || "");
+              }
+            });
+          return;
+        }
+        setName((n) => n || data.customer_name);
+        setPhone((v) => v || data.customer_phone);
+        setAddr((a) =>
+          a.line1 ? a : { ...a, ...(data.shipping_address as unknown as ShippingAddress) },
+        );
+      });
+  }, [user]);
+
+  const items = useMemo(
+    () =>
+      lines
+        .map((l) => ({ line: l, product: products.find((p) => p.id === l.product_id) }))
+        .filter(
+          (x): x is { line: typeof x.line; product: NonNullable<typeof x.product> } => !!x.product,
+        ),
+    [lines, products],
+  );
+  const breakdown = priceBreakdown({
+    lines: items.map((i) => ({ price: i.product.price_inr, quantity: i.line.quantity })),
+    coupon,
+    country: addr.country,
+  });
+  const cod = codAllowed({
+    total: breakdown.total,
+    country: addr.country,
+    allItemsCod: items.every((i) => i.product.cod_available),
+  });
+
+  useEffect(() => {
+    if (method === "cod" && !cod) setMethod(online ? "upi" : "cod");
+    if (method !== "cod" && !online && cod) setMethod("cod");
+  }, [cod, online, method]);
+
+  const pinOk = addr.country !== "IN" || isValidIndianPincode(addr.pincode);
+  const phoneOk = /^\+?[0-9 ]{8,16}$/.test(phone.trim());
+  const methodOk = method === "cod" ? cod : online;
+  const stockIssue = items.some((i) => i.product.stock_count < i.line.quantity);
+
+  const set =
+    (k: keyof ShippingAddress) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setAddr((a) => ({ ...a, [k]: e.target.value }));
+
+  async function placeOrder(e: React.FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (!pinOk || !phoneOk || !methodOk || stockIssue || items.length === 0) return;
+    setBusy(true);
+    try {
+      const res = await createVerifiedOrder({
+        data: {
+          items: items.map((i) => ({ product_id: i.product.id, quantity: i.line.quantity })),
+          customer: { name, phone, email },
+          shipping: addr,
+          payment_method: method,
+          coupon: coupon?.code ?? "",
+        },
+      });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      if (res.razorpay) {
+        if (res.isTest) {
+          toast.success("Payment simulated successfully! Creating your order…");
+          await new Promise((r) => setTimeout(r, 600));
+        } else {
+          await openRazorpay(res.razorpay, (msg) => toast.error(msg));
+        }
+        const v = await confirmPayment({ data: { order_id: res.orderId } });
+        clear();
+        if (!v.paid) {
+          toast(
+            "Your order is held for 45 minutes. If you paid, it will show as paid shortly — otherwise you can finish paying here.",
+          );
+          navigate({ to: "/order/$id", params: { id: res.orderId } });
+          return;
+        }
+      }
+      clear();
+      navigate({ to: "/order/$id", params: { id: res.orderId }, search: { placed: true } });
+    } catch (err) {
+      console.error("Order placement exception:", err);
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Something went wrong placing your order. Please try again.";
+      toast.error(msg);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!ready || isLoading) {
+    return (
+      <PageShell>
+        <p className="py-40 text-center font-display text-2xl text-champagne/60">
+          Preparing your checkout…
+        </p>
+      </PageShell>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-xl px-5 py-32 text-center">
+          <h1 className="display-title text-5xl text-champagne">Your bag is empty</h1>
+          <p className="mt-4 text-sm text-champagne/70">Add a saree to your bag to check out.</p>
+          <Button variant="pill" size="pill" className="mt-8" asChild>
+            <Link to="/everyday">Explore sarees →</Link>
+          </Button>
+        </div>
+      </PageShell>
+    );
+  }
+
+  return (
+    <PageShell>
+      <form
+        onSubmit={placeOrder}
+        className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 md:px-10 lg:grid-cols-[1fr_400px]"
+        noValidate
+      >
+        <div className="flex flex-col gap-12">
+          <div>
+            <p className="micro-xs text-champagne/60">Secure checkout</p>
+            <h1 className="display-title mt-3 text-5xl text-champagne md:text-6xl">Checkout</h1>
+          </div>
+
+          <section aria-labelledby="contact-h" className="flex flex-col gap-4">
+            <h2 id="contact-h" className="font-display text-2xl text-champagne">
+              Contact
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                className={field}
+                placeholder="Full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                minLength={2}
+                maxLength={120}
+                aria-label="Full name"
+                autoComplete="name"
+              />
+              <Input
+                className={field}
+                placeholder="Phone (e.g. +91 98765 43210)"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                aria-label="Phone"
+                autoComplete="tel"
+                aria-invalid={touched && !phoneOk}
+              />
+              <Input
+                className={field + " sm:col-span-2"}
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                aria-label="Email"
+                autoComplete="email"
+              />
+            </div>
+            {touched && !phoneOk && (
+              <p className="text-xs text-amber">Enter a valid phone number.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="ship-h" className="flex flex-col gap-4">
+            <h2 id="ship-h" className="font-display text-2xl text-champagne">
+              Shipping address
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select
+                value={addr.country}
+                onChange={set("country")}
+                aria-label="Country"
+                className={field + " border px-3 sm:col-span-2"}
+              >
+                {COUNTRIES.map(([c, n]) => (
+                  <option key={c} value={c} className="bg-espresso">
+                    {n}
+                  </option>
+                ))}
+              </select>
+              <Input
+                className={field + " sm:col-span-2"}
+                placeholder="House, street"
+                value={addr.line1}
+                onChange={set("line1")}
+                required
+                minLength={3}
+                aria-label="Address line 1"
+                autoComplete="address-line1"
+              />
+              <Input
+                className={field + " sm:col-span-2"}
+                placeholder="Apartment, landmark (optional)"
+                value={addr.line2}
+                onChange={set("line2")}
+                aria-label="Address line 2"
+                autoComplete="address-line2"
+              />
+              <Input
+                className={field}
+                placeholder="City"
+                value={addr.city}
+                onChange={set("city")}
+                required
+                aria-label="City"
+                autoComplete="address-level2"
+              />
+              <Input
+                className={field}
+                placeholder="State"
+                value={addr.state}
+                onChange={set("state")}
+                required
+                aria-label="State"
+                autoComplete="address-level1"
+              />
+              <Input
+                className={field}
+                placeholder={addr.country === "IN" ? "6-digit PIN code" : "Postal code"}
+                value={addr.pincode}
+                onChange={set("pincode")}
+                required
+                inputMode={addr.country === "IN" ? "numeric" : "text"}
+                maxLength={12}
+                aria-label="PIN code"
+                aria-invalid={touched && !pinOk}
+                autoComplete="postal-code"
+              />
+            </div>
+            {touched && !pinOk && (
+              <p className="text-xs text-amber">Enter a valid 6-digit PIN code.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="pay-h" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="pay-h" className="font-display text-2xl text-champagne">
+                Payment Options
+              </h2>
+              {payOpts?.mode === "test" && (
+                <span className="rounded border border-amber/40 bg-amber/10 px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase text-amber">
+                  Gateway Test Mode Active
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Payment method">
+              {METHODS.map((m) => {
+                const disabled = m.id === "cod" ? !cod : false;
+                const active = method === m.id;
+                return (
+                  <label
+                    key={m.id}
+                    className={
+                      "flex cursor-pointer items-center gap-4 border px-4 py-4 transition-colors " +
+                      (active
+                        ? "border-champagne/70 bg-champagne/5"
+                        : "border-hairline hover:border-champagne/40") +
+                      (disabled ? " cursor-not-allowed opacity-40" : "")
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="method"
+                      value={m.id}
+                      checked={active}
+                      disabled={disabled}
+                      onChange={() => setMethod(m.id)}
+                      className="accent-[var(--amber)]"
+                    />
+                    <m.icon className="h-5 w-5 shrink-0 stroke-[1.25] text-champagne" />
+                    <span className="flex flex-col">
+                      <span className="text-sm text-champagne">{m.label}</span>
+                      <span className="text-xs text-champagne/55">
+                        {m.id === "cod" && !cod ? "Not available for this order" : m.note}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <aside className="h-fit border border-hairline surface-espresso p-6 lg:sticky lg:top-8">
+          <h2 className="font-display text-2xl text-champagne">Order summary</h2>
+          <ul className="mt-5 flex flex-col gap-4">
+            {items.map(({ line, product }) => (
+              <li key={product.id} className="flex gap-3">
+                <img
+                  src={product.images[0]}
+                  alt={product.title}
+                  className="h-20 w-16 shrink-0 object-cover"
+                />
+                <div className="flex flex-1 flex-col text-sm">
+                  <span className="font-display text-base leading-tight text-champagne">
+                    {product.title}
+                  </span>
+                  <span className="text-xs text-champagne/55">Qty {line.quantity}</span>
+                  {product.stock_count < line.quantity && (
+                    <span className="text-xs text-amber">Only {product.stock_count} left</span>
+                  )}
+                </div>
+                <span className="text-sm text-champagne">
+                  {formatINR(product.price_inr * line.quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {/* Atelier Privileges & Coupons */}
+          <div className="mt-5 border-t border-hairline pt-4">
+            {coupon ? (
+              <div className="flex items-center justify-between border border-amber/30 bg-amber/5 px-3 py-2 text-xs">
+                <span className="font-mono text-amber">
+                  Code {coupon.code} applied ({coupon.percent_off}% off)
+                </span>
+                <button
+                  type="button"
+                  onClick={clearCoupon}
+                  className="text-[11px] text-champagne/60 underline hover:text-champagne"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <Input
+                    value={checkoutCouponCode}
+                    onChange={(e) => setCheckoutCouponCode(e.target.value)}
+                    placeholder="Coupon code (e.g. WELCOME10)"
+                    className="h-9 rounded-none border-hairline bg-transparent text-xs uppercase tracking-wider text-champagne placeholder:normal-case placeholder:tracking-normal placeholder:text-champagne/40"
+                  />
+                  <Button
+                    type="button"
+                    variant="hairline"
+                    size="sm"
+                    className="h-9 px-3"
+                    onClick={() => void applyCoupon(checkoutCouponCode)}
+                  >
+                    Apply
+                  </Button>
+                </div>
+                {couponError && <p className="text-xs text-amber">{couponError}</p>}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckoutCouponCode("WELCOME10");
+                      void applyCoupon("WELCOME10");
+                    }}
+                    className="border border-amber/30 bg-amber/5 px-2 py-1 text-[11px] text-amber hover:border-amber transition-colors"
+                  >
+                    WELCOME10 (10% Off)
+                  </button>
+                  {breakdown.subtotal >= 50000 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCheckoutCouponCode("ROYAL15");
+                        void applyCoupon("ROYAL15");
+                      }}
+                      className="border border-amber/30 bg-amber/5 px-2 py-1 text-[11px] text-amber hover:border-amber transition-colors"
+                    >
+                      ROYAL15 (15% Off)
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <dl className="mt-6 space-y-2 border-t border-hairline pt-4 text-sm">
+            <div className="flex justify-between text-champagne/75">
+              <dt>Subtotal</dt>
+              <dd>{formatINR(breakdown.subtotal)}</dd>
+            </div>
+            {breakdown.discount > 0 && (
+              <div className="flex justify-between text-amber">
+                <dt>Coupon {coupon?.code}</dt>
+                <dd>−{formatINR(breakdown.discount)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between text-champagne/75">
+              <dt>Shipping {addr.country === "IN" ? "(India)" : "(International)"}</dt>
+              <dd>{breakdown.shipping === 0 ? "Complimentary" : formatINR(breakdown.shipping)}</dd>
+            </div>
+            <div className="flex justify-between pt-2 font-display text-2xl text-ivory">
+              <dt>Total</dt>
+              <dd>{formatINR(breakdown.total)}</dd>
+            </div>
+          </dl>
+          <Button
+            type="submit"
+            variant="gold"
+            size="xl"
+            className="mt-6 w-full"
+            disabled={busy || stockIssue || !methodOk}
+          >
+            <Lock className="h-3.5 w-3.5" />
+            {busy
+              ? "Placing order…"
+              : method === "cod"
+                ? "Place order"
+                : `Pay ${formatINR(breakdown.total)}`}
+          </Button>
+          <p className="mt-3 text-center text-xs text-champagne/50">
+            Final prices and stock are confirmed securely when you place the order.
+          </p>
+        </aside>
+      </form>
+    </PageShell>
+  );
+}
