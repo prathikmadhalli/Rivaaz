@@ -52,27 +52,34 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         "z-40 transition-colors duration-300"
       }
     >
-      <div className="border-b border-champagne/15 bg-[#140E0B]/95 py-1.5 px-4 text-center text-[11px] tracking-widest text-champagne/85">
+      <div className="border-b border-champagne/15 bg-[#140E0B]/95 px-4 py-1.5 text-center text-xs tracking-widest text-champagne/85">
         <span className="font-medium text-amber">ATELIER PRIVILEGE:</span> Use code{" "}
         <span className="font-mono font-semibold text-amber">WELCOME10</span> for 10% off your
         maiden heirloom &middot; Complimentary Insured Transit
       </div>
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
-        <nav className="flex items-center gap-7" aria-label="Main">
-          <Link to="/" className="flex items-center text-champagne" aria-label="Rivaaz home">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 md:px-6 lg:px-10">
+        <nav className="flex items-center gap-4 lg:gap-7" aria-label="Main">
+          <Link
+            to="/"
+            className="flex min-h-11 items-center text-champagne"
+            aria-label="Rivaaz home"
+          >
             <img
               src={rivaazLogo}
               alt="रिवाज़"
               className="h-11 sm:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
             />
           </Link>
-          <ul className="hidden items-center gap-5 md:flex lg:gap-8">
+          <ul className="hidden items-center gap-3.5 md:flex lg:gap-8">
             {NAV_LINKS.map((l) => (
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className="micro whitespace-nowrap text-champagne/80 transition-colors hover:text-champagne"
-                  activeProps={{ className: "micro whitespace-nowrap text-champagne" }}
+                  className="micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.11em] text-champagne/80 transition-colors hover:text-champagne lg:tracking-[0.15em]"
+                  activeProps={{
+                    className:
+                      "micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.11em] text-champagne underline decoration-amber decoration-2 underline-offset-8 lg:tracking-[0.15em]",
+                  }}
                   activeOptions={{ exact: true }}
                 >
                   {l.label}
@@ -82,11 +89,11 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </ul>
         </nav>
 
-        <div className={`flex items-center gap-1 ${rightActionColor}`}>
+        <div className={`flex items-center gap-0.5 sm:gap-1 ${rightActionColor}`}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${rightHoverBg}`}
             aria-label="Search sarees"
           >
             <Search className={iconClass} />
@@ -94,13 +101,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <Link
             to="/account"
             search={{ tab: "wishlist" }}
-            className={`relative rounded-full p-2.5 transition-colors ${rightHoverBg}`}
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${rightHoverBg}`}
             aria-label={`Saved Wardrobe, ${wishlistCount} sarees`}
           >
             <Heart className={iconClass} />
             {wishlistCount > 0 && (
               <span
-                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-medium ${rightBadgeStyle}`}
+                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium ${rightBadgeStyle}`}
               >
                 {wishlistCount}
               </span>
@@ -108,7 +115,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </Link>
           <Link
             to={user ? "/account" : "/auth"}
-            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${rightHoverBg}`}
             aria-label={user ? "My account" : "Sign in"}
           >
             <User className={iconClass} />
@@ -116,13 +123,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className={`relative rounded-full p-2.5 transition-colors ${rightHoverBg}`}
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${rightHoverBg}`}
             aria-label={`Shopping bag, ${count} items`}
           >
             <ShoppingBag className={iconClass} />
             {count > 0 && (
               <span
-                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-medium ${rightBadgeStyle}`}
+                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium ${rightBadgeStyle}`}
               >
                 {count}
               </span>
@@ -131,7 +138,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${rightHoverBg}`}
             aria-label="Open menu"
           >
             <Menu className={iconClass} />

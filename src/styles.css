@@ -123,6 +123,7 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--header-offset);
   }
   body {
     background-color: var(--color-background);

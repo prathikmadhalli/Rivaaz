@@ -28,22 +28,31 @@ export function MobileMenu({
             />
           </SheetTitle>
         </SheetHeader>
-        <nav className="mt-10 flex flex-col gap-6" aria-label="Menu">
+        <nav className="mt-10 flex flex-col gap-3" aria-label="Menu">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.to}
               to={l.to}
               onClick={close}
-              className="font-display text-3xl text-champagne/85 hover:text-champagne"
+              className="inline-flex min-h-11 items-center font-display text-3xl text-champagne/85 hover:text-champagne"
+              activeProps={{
+                className:
+                  "inline-flex min-h-11 items-center font-display text-3xl text-amber underline decoration-amber/70 underline-offset-8",
+              }}
+              activeOptions={{ exact: true }}
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-12 flex flex-col gap-4 border-t border-hairline pt-8">
+        <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-6">
           {user ? (
             <>
-              <Link to="/account" onClick={close} className="micro text-champagne/80">
+              <Link
+                to="/account"
+                onClick={close}
+                className="micro inline-flex min-h-11 items-center text-champagne/85"
+              >
                 My orders
               </Link>
               <button
@@ -52,13 +61,17 @@ export function MobileMenu({
                   await signOut();
                   close();
                 }}
-                className="micro text-left text-champagne/85 hover:text-champagne"
+                className="micro inline-flex min-h-11 items-center text-left text-champagne/85 hover:text-champagne"
               >
                 Sign out
               </button>
             </>
           ) : (
-            <Link to="/auth" onClick={close} className="micro text-champagne/80">
+            <Link
+              to="/auth"
+              onClick={close}
+              className="micro inline-flex min-h-11 items-center text-champagne/85"
+            >
               Sign in / Create account
             </Link>
           )}
