@@ -216,7 +216,9 @@ export function Collection({
           aria-hidden={!showFilters}
           className={
             "overflow-hidden transition-all duration-300 " +
-            (showFilters ? "max-h-[600px] pt-6 opacity-100" : "max-h-0 opacity-0 pointer-events-none")
+            (showFilters
+              ? "max-h-[600px] pt-6 opacity-100"
+              : "max-h-0 opacity-0 pointer-events-none")
           }
         >
           <div className="grid gap-6 border-t border-hairline/60 pt-5 md:grid-cols-3">

@@ -40,11 +40,7 @@ export function OrderTracker({ status }: { status: OrderStatus }) {
               }
               aria-current={i === current ? "step" : undefined}
             >
-              {done ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <span className="text-xs">{i + 1}</span>
-              )}
+              {done ? <Check className="h-3.5 w-3.5" /> : <span className="text-xs">{i + 1}</span>}
             </span>
             <span
               className={

@@ -53,7 +53,10 @@ export function WhatsAppConcierge() {
   const whatsappUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
 
   return (
-    <aside aria-label="Atelier Concierge" className="fixed bottom-4 right-4 z-30 md:bottom-6 md:right-6 print:hidden">
+    <aside
+      aria-label="Atelier Concierge"
+      className="fixed bottom-4 right-4 z-30 md:bottom-6 md:right-6 print:hidden"
+    >
       <a
         href={whatsappUrl}
         target="_blank"
