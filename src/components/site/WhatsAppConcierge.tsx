@@ -9,16 +9,31 @@ export function WhatsAppConcierge() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setCurrentUrl(window.location.href);
-    const id = window.requestAnimationFrame(() => {
-      const h1 = document.querySelector("h1");
-      if (h1 && pathname.startsWith("/saree/")) {
-        setProductTitle(h1.textContent?.trim() || "");
-      } else {
+    let obs: MutationObserver | null = null;
+    const syncProduct = () => {
+      setCurrentUrl(window.location.href);
+      if (!pathname.startsWith("/saree/")) {
         setProductTitle("");
+        return true;
       }
-    });
-    return () => window.cancelAnimationFrame(id);
+      const title = document.querySelector("h1")?.textContent?.trim() || "";
+      if (title) {
+        setProductTitle(title);
+        return true;
+      }
+      return false;
+    };
+
+    if (!syncProduct()) {
+      obs = new MutationObserver(() => {
+        if (syncProduct()) {
+          obs?.disconnect();
+          obs = null;
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => obs?.disconnect();
   }, [pathname]);
 
   // Use configured phone number or default atelier concierge hotline
