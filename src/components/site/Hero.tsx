@@ -6,7 +6,7 @@ import { Header } from "./Header";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Hero() {
+export function Hero({ showHeader = true }: { showHeader?: boolean }) {
   return (
     <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-espresso-deep">
       <img
@@ -22,7 +22,7 @@ export function Hero() {
       <div className="hero-top-rays pointer-events-none absolute inset-0 lg:bg-rays lg:mix-blend-screen" />
       <div className="bg-fade-bottom pointer-events-none absolute inset-0" />
 
-      <Header overlay />
+      {showHeader && <Header overlay />}
 
       <div className="relative mx-auto flex h-full max-w-[1440px] items-start px-5 pt-28 lg:items-center lg:px-10 lg:pt-0">
         <div className="flex flex-col lg:pt-10">

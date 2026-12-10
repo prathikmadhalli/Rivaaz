@@ -25,12 +25,12 @@ const buttonVariants = cva(
         icon: "rounded-full text-champagne hover:bg-champagne/10",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        default: "min-h-11 px-4 py-2",
+        sm: "min-h-11 rounded-md px-3.5 text-xs",
+        lg: "min-h-11 rounded-md px-8",
+        icon: "h-11 w-11",
         xl: "h-12 px-8",
-        pill: "h-11 pl-6 pr-5",
+        pill: "min-h-11 pl-6 pr-5",
       },
     },
     defaultVariants: {

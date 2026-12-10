@@ -142,8 +142,9 @@ export function Collection({
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
+              aria-expanded={showFilters}
               className={
-                "flex items-center gap-2 border px-3.5 py-1.5 font-sans text-xs uppercase tracking-wider transition-colors " +
+                "flex min-h-11 items-center gap-2 border px-3.5 py-2 font-sans text-xs uppercase tracking-wider transition-colors " +
                 (showFilters || hasActiveFilters
                   ? "border-amber bg-espresso-deep/80 text-amber"
                   : "border-hairline text-champagne/80 hover:border-champagne/40")
@@ -161,8 +162,9 @@ export function Collection({
             <button
               type="button"
               onClick={() => setOnlySale(!onlySale)}
+              aria-pressed={onlySale}
               className={
-                "flex items-center gap-1.5 border px-3 py-1.5 font-sans text-xs uppercase tracking-wider transition-colors " +
+                "flex min-h-11 items-center gap-1.5 border px-3 py-2 font-sans text-xs uppercase tracking-wider transition-colors " +
                 (onlySale
                   ? "border-amber bg-espresso-deep/80 text-amber font-semibold"
                   : "border-hairline text-champagne/85 hover:border-amber hover:text-amber")
@@ -176,7 +178,7 @@ export function Collection({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="flex items-center gap-1 text-xs text-champagne/80 hover:text-amber transition-colors"
+                className="flex min-h-11 items-center gap-1 px-2 text-xs text-champagne/80 hover:text-amber transition-colors"
               >
                 <RotateCcw className="h-3 w-3" /> Clear
               </button>
@@ -196,7 +198,7 @@ export function Collection({
                 id="sort-by"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="border border-hairline bg-espresso py-1.5 pl-2.5 pr-8 text-xs text-champagne focus:border-amber focus:outline-none"
+                className="min-h-11 border border-hairline bg-espresso py-2 pl-3 pr-8 text-xs text-champagne focus:border-amber focus:outline-none"
               >
                 <option value="curated">Curated Collection</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -210,16 +212,18 @@ export function Collection({
 
         {/* Collapsible Filter Panel */}
         <div
+          inert={!showFilters}
+          aria-hidden={!showFilters}
           className={
             "overflow-hidden transition-all duration-300 " +
-            (showFilters ? "max-h-[600px] pt-6 opacity-100" : "max-h-0 opacity-0")
+            (showFilters ? "max-h-[600px] pt-6 opacity-100" : "max-h-0 opacity-0 pointer-events-none")
           }
         >
           <div className="grid gap-6 border-t border-hairline/60 pt-5 md:grid-cols-3">
             {/* Fabric Filter */}
             <div>
               <p className="micro-xs mb-3 text-champagne/85">Handloom Fabric</p>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by fabric">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by fabric">
                 {fabrics.map((f) => (
                   <button
                     key={f}
@@ -227,10 +231,10 @@ export function Collection({
                     onClick={() => setFabric(f)}
                     aria-pressed={fabric === f}
                     className={
-                      "micro-xs rounded-full border px-3 py-1.5 transition-colors " +
+                      "micro-xs min-h-11 rounded-full border px-3.5 py-2 transition-colors " +
                       (fabric === f
                         ? variant === "royal"
-                          ? "border-amber bg-amber/25 text-ivory font-medium"
+                          ? "border-amber bg-espresso-deep/85 text-ivory font-medium"
                           : "border-champagne/70 bg-champagne/15 text-champagne font-medium"
                         : "border-hairline text-champagne/85 hover:border-champagne/60")
                     }
@@ -244,14 +248,14 @@ export function Collection({
             {/* Color Shade Filter */}
             <div>
               <p className="micro-xs mb-3 text-champagne/85">Color &amp; Tone</p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedColor("All")}
                   className={
-                    "micro-xs rounded-full border px-3 py-1.5 transition-colors " +
+                    "micro-xs min-h-11 rounded-full border px-3.5 py-2 transition-colors " +
                     (selectedColor === "All"
-                      ? "border-amber bg-amber/25 text-ivory font-medium"
+                      ? "border-amber bg-espresso-deep/85 text-ivory font-medium"
                       : "border-hairline text-champagne/85 hover:border-champagne/60")
                   }
                 >
@@ -263,9 +267,9 @@ export function Collection({
                     type="button"
                     onClick={() => setSelectedColor(c.label)}
                     className={
-                      "micro-xs flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 transition-colors " +
+                      "micro-xs flex min-h-11 items-center gap-2 rounded-full border px-3 py-2 transition-colors " +
                       (selectedColor === c.label
-                        ? "border-amber bg-amber/25 text-ivory font-medium"
+                        ? "border-amber bg-espresso-deep/85 text-ivory font-medium"
                         : "border-hairline text-champagne/85 hover:border-champagne/60")
                     }
                   >

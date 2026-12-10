@@ -80,7 +80,7 @@ export function ProductCard({
             toggleWishlist(product.id, product.title);
           }}
           aria-label={isSaved ? "Remove from saved wardrobe" : "Save to wardrobe"}
-          className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-champagne/40 bg-espresso/85 text-champagne backdrop-blur-md transition-all hover:scale-110 hover:border-amber"
+          className="absolute top-2.5 right-2.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-champagne/40 bg-espresso/85 text-champagne backdrop-blur-md transition-all hover:scale-105 hover:border-amber"
         >
           <Heart
             className={"h-4 w-4 " + (isSaved ? "fill-amber text-amber" : "text-champagne/90")}
@@ -91,7 +91,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/85 px-3 py-2 text-champagne backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-3 right-3 flex min-h-11 items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/85 px-3.5 py-2 text-champagne backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
           >
             <Eye className="h-3.5 w-3.5" strokeWidth={1.25} />
             <span className="micro-xs">Quick view</span>

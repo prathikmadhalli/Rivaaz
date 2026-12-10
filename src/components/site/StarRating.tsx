@@ -11,6 +11,7 @@ export function StarRating({
 }) {
   return (
     <span
+      role="img"
       className={"inline-flex items-center gap-0.5 " + className}
       aria-label={`${value.toFixed(1)} out of 5 stars`}
     >

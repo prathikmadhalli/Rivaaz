@@ -16,21 +16,21 @@ export function Footer() {
             couture, chosen one at a time.
           </p>
         </div>
-        <div className="flex flex-col gap-3">
-          <p className="micro-xs text-champagne/80">Shop</p>
-          <Link to="/everyday" className="text-sm text-champagne/90 hover:text-champagne">
+        <div className="flex flex-col gap-1">
+          <p className="micro-xs mb-2 text-champagne/80">Shop</p>
+          <Link to="/everyday" className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne">
             Everyday Grace
           </Link>
-          <Link to="/royal-couture" className="text-sm text-champagne/90 hover:text-champagne">
+          <Link to="/royal-couture" className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne">
             Royal Couture
           </Link>
-          <Link to="/heritage" className="text-sm text-champagne/90 hover:text-champagne">
+          <Link to="/heritage" className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne">
             Heritage &amp; Craft
           </Link>
         </div>
-        <div className="flex flex-col gap-3">
-          <p className="micro-xs text-champagne/80">Care &amp; Policies</p>
-          <Link to="/account" className="text-sm text-champagne/90 hover:text-champagne">
+        <div className="flex flex-col gap-2">
+          <p className="micro-xs mb-1 text-champagne/80">Care &amp; Policies</p>
+          <Link to="/account" className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne">
             Track my order
           </Link>
           <p className="text-sm text-champagne/80">Free shipping in India above ₹5,000</p>

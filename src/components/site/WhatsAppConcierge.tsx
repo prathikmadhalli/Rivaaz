@@ -40,7 +40,7 @@ export function WhatsAppConcierge() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Rivaaz Saree Stylist on WhatsApp"
+        aria-label="Atelier Stylist WhatsApp Concierge"
         className="group flex items-center gap-2.5 rounded-full border border-champagne/40 bg-espresso/95 px-4 py-3 text-champagne shadow-[0_8px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(244,217,160,0.15)] backdrop-blur-md transition-all duration-300 hover:border-amber hover:bg-espresso hover:shadow-[0_8px_30px_rgba(200,121,44,0.3)] hover:scale-[1.02]"
       >
         <span className="relative flex h-3 w-3">
