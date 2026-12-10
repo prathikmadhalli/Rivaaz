@@ -2,11 +2,31 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Banknote, CreditCard, Landmark, Lock, Smartphone, Wallet } from "lucide-react";
+import {
+  Banknote,
+  BookmarkPlus,
+  CreditCard,
+  Landmark,
+  Lock,
+  MapPin,
+  Plus,
+  Smartphone,
+  Wallet,
+} from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  ADDRESS_LABEL_PRESETS,
+  COUNTRIES,
+  formatAddressSummary,
+  getDefaultAddress,
+  loadSavedAddresses,
+  persistSavedAddresses,
+  upsertSavedAddress,
+  type SavedAddress,
+} from "@/lib/addresses";
 import { useCart } from "@/lib/cart";
 import { useCoupon } from "@/lib/coupon";
 import { productsQuery } from "@/lib/products";
@@ -40,16 +60,6 @@ export const Route = createFileRoute("/checkout")({
   }),
   component: CheckoutPage,
 });
-
-const COUNTRIES = [
-  ["IN", "India"],
-  ["US", "United States"],
-  ["GB", "United Kingdom"],
-  ["AE", "United Arab Emirates"],
-  ["SG", "Singapore"],
-  ["CA", "Canada"],
-  ["AU", "Australia"],
-] as const;
 
 const METHODS: { id: PaymentMethod; label: string; note: string; icon: typeof Smartphone }[] = [
   { id: "upi", label: "UPI", note: "GPay, PhonePe, Paytm, BHIM, UPI ID or QR", icon: Smartphone },
@@ -105,10 +115,68 @@ function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  // Prefill from the account and the most recent order's address.
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddrId, setSelectedAddrId] = useState<string | null>(null);
+  const [saveLocation, setSaveLocation] = useState(true);
+  const [locationLabel, setLocationLabel] = useState("Home");
+  const [savingLoc, setSavingLoc] = useState(false);
+
+  function applySavedAddress(loc: SavedAddress) {
+    setSelectedAddrId(loc.id);
+    setLocationLabel(loc.label);
+    if (loc.recipientName) setName(loc.recipientName);
+    if (loc.phone) setPhone(loc.phone);
+    setAddr({
+      line1: loc.line1,
+      line2: loc.line2 ?? "",
+      city: loc.city,
+      state: loc.state,
+      pincode: loc.pincode,
+      country: loc.country || "IN",
+    });
+  }
+
+  function startNewLocation() {
+    setSelectedAddrId(null);
+    setLocationLabel(savedAddresses.length === 0 ? "Home" : "Office");
+    setSaveLocation(true);
+    setAddr({
+      line1: "",
+      line2: "",
+      city: "",
+      state: "",
+      pincode: "",
+      country: "IN",
+    });
+  }
+
+  // Prefill from saved address book first, then fall back to the most recent order or profile.
   useEffect(() => {
     if (!user) return;
     setEmail((e) => e || user.email || "");
+    const saved = loadSavedAddresses(user);
+    setSavedAddresses(saved);
+    const defaultSaved = getDefaultAddress(saved);
+    if (defaultSaved) {
+      setSelectedAddrId((cur) => cur ?? defaultSaved.id);
+      setLocationLabel(defaultSaved.label);
+      if (defaultSaved.recipientName) setName((n) => n || defaultSaved.recipientName);
+      if (defaultSaved.phone) setPhone((p) => p || defaultSaved.phone);
+      setAddr((a) =>
+        a.line1
+          ? a
+          : {
+              line1: defaultSaved.line1,
+              line2: defaultSaved.line2 ?? "",
+              city: defaultSaved.city,
+              state: defaultSaved.state,
+              pincode: defaultSaved.pincode,
+              country: defaultSaved.country || "IN",
+            },
+      );
+      return;
+    }
+
     supabase
       .from("orders")
       .select("customer_name, customer_phone, shipping_address")
@@ -183,10 +251,40 @@ function CheckoutPage() {
     (k: keyof ShippingAddress) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setAddr((a) => ({ ...a, [k]: e.target.value }));
 
+  async function saveCurrentLocation(notify = true) {
+    if (!user?.id || !addr.line1.trim() || !addr.city.trim() || !pinOk) {
+      if (notify) toast.error("Fill in street, city, state and valid PIN before saving.");
+      return;
+    }
+    setSavingLoc(true);
+    try {
+      const next = upsertSavedAddress(savedAddresses, {
+        id: selectedAddrId ?? undefined,
+        label: locationLabel || "Home",
+        recipientName: name,
+        phone,
+        ...addr,
+        isDefault:
+          savedAddresses.length === 0 || selectedAddrId === getDefaultAddress(savedAddresses)?.id,
+      });
+      const persisted = await persistSavedAddresses(user.id, next);
+      setSavedAddresses(persisted);
+      const savedEntry =
+        persisted.find((a) => a.id === selectedAddrId) ?? persisted[persisted.length - 1] ?? null;
+      if (savedEntry) setSelectedAddrId(savedEntry.id);
+      if (notify) toast.success(`Saved "${locationLabel || "Home"}" to your locations.`);
+    } finally {
+      setSavingLoc(false);
+    }
+  }
+
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     setTouched(true);
     if (!pinOk || !phoneOk || !methodOk || stockIssue || items.length === 0) return;
+    if (saveLocation && user?.id) {
+      await saveCurrentLocation(false);
+    }
     setBusy(true);
     try {
       const res = await createVerifiedOrder({
@@ -321,9 +419,61 @@ function CheckoutPage() {
           </section>
 
           <section aria-labelledby="ship-h" className="flex flex-col gap-4">
-            <h2 id="ship-h" className="font-display text-2xl text-champagne">
-              Shipping address
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="ship-h" className="font-display text-2xl text-champagne">
+                Shipping address
+              </h2>
+              {savedAddresses.length > 0 && (
+                <Button
+                  type="button"
+                  variant="hairline"
+                  size="sm"
+                  onClick={startNewLocation}
+                  className="gap-1.5"
+                >
+                  <Plus className="h-3.5 w-3.5 text-amber" />
+                  Add New Location
+                </Button>
+              )}
+            </div>
+
+            {savedAddresses.length > 0 && (
+              <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Saved locations">
+                {savedAddresses.map((loc) => {
+                  const active = selectedAddrId === loc.id;
+                  return (
+                    <button
+                      key={loc.id}
+                      type="button"
+                      onClick={() => applySavedAddress(loc)}
+                      aria-pressed={active}
+                      className={
+                        "flex min-h-11 flex-col items-start gap-1 border p-3.5 text-left transition-colors " +
+                        (active
+                          ? "border-amber bg-espresso-deep/80"
+                          : "border-hairline bg-espresso/55 hover:border-champagne/50")
+                      }
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 font-display text-lg text-champagne">
+                          <MapPin className="h-3.5 w-3.5 text-amber" />
+                          {loc.label}
+                        </span>
+                        {loc.isDefault && (
+                          <span className="rounded bg-amber px-2 py-0.5 font-sans text-xs font-semibold uppercase tracking-wider text-espresso-deep">
+                            Default
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs leading-relaxed text-champagne/90">
+                        {formatAddressSummary(loc)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="grid gap-3 sm:grid-cols-2">
               <select
                 value={addr.country}
@@ -389,6 +539,61 @@ function CheckoutPage() {
             {touched && !pinOk && (
               <p className="text-xs text-amber">Enter a valid 6-digit PIN code.</p>
             )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-espresso/40 p-4">
+              <div className="flex flex-col gap-2">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs text-champagne/90">
+                  <input
+                    type="checkbox"
+                    checked={saveLocation}
+                    onChange={(e) => setSaveLocation(e.target.checked)}
+                    className="h-4 w-4 accent-[var(--amber)]"
+                  />
+                  <span>
+                    {selectedAddrId
+                      ? "Update this saved location if edited"
+                      : "Save this location for future orders"}
+                  </span>
+                </label>
+                {saveLocation && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ADDRESS_LABEL_PRESETS.slice(0, 3).map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setLocationLabel(preset)}
+                        className={
+                          "micro-xs min-h-11 border px-3 py-1.5 transition-colors " +
+                          (locationLabel === preset
+                            ? "border-amber bg-amber text-espresso-deep font-semibold"
+                            : "border-hairline text-champagne/85 hover:border-champagne/60")
+                        }
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                    <Input
+                      value={locationLabel}
+                      onChange={(e) => setLocationLabel(e.target.value)}
+                      placeholder="Label (e.g. Home)"
+                      aria-label="Saved location label"
+                      className="h-11 w-40 rounded-none border-hairline bg-transparent text-xs text-champagne placeholder:text-champagne/70"
+                    />
+                  </div>
+                )}
+              </div>
+              <Button
+                type="button"
+                variant="hairline"
+                size="sm"
+                disabled={savingLoc}
+                onClick={() => void saveCurrentLocation(true)}
+                className="gap-1.5"
+              >
+                <BookmarkPlus className="h-3.5 w-3.5 text-amber" />
+                {savingLoc ? "Saving…" : selectedAddrId ? "Save Changes" : "Save Location"}
+              </Button>
+            </div>
           </section>
 
           <section aria-labelledby="pay-h" className="flex flex-col gap-4">
