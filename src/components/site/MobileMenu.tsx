@@ -46,6 +46,13 @@ export function MobileMenu({
           ))}
         </nav>
         <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-6">
+          <Link
+            to="/track-order"
+            onClick={close}
+            className="micro inline-flex min-h-11 items-center text-champagne/85 hover:text-amber"
+          >
+            Track order
+          </Link>
           {user ? (
             <>
               <Link

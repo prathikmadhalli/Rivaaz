@@ -396,9 +396,14 @@ function OrderPage() {
           </div>
         </dl>
 
-        <div className="mt-14 flex justify-center gap-3 print:hidden">
+        <div className="mt-14 flex flex-wrap justify-center gap-3 print:hidden">
           <Button variant="pill" size="pill" asChild>
             <Link to="/account">All my orders →</Link>
+          </Button>
+          <Button variant="hairline" size="pill" asChild>
+            <Link to="/track-order" search={{ order: order.order_number }}>
+              Track delivery status →
+            </Link>
           </Button>
         </div>
 

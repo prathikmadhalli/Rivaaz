@@ -529,3 +529,100 @@ export const getOrderReturn = createServerFn({ method: "POST" })
       return { returnRequest: null };
     }
   });
+
+export interface TrackedOrderSummary {
+  id: string;
+  order_number: string;
+  order_status: "processing" | "shipped" | "delivered" | "cancelled";
+  payment_status: "pending" | "paid" | "failed" | "cod_pending";
+  payment_method: "upi" | "card" | "netbanking" | "wallet" | "cod";
+  courier_name: string | null;
+  tracking_number: string | null;
+  tracking_url: string | null;
+  shipped_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+  total_amount: number;
+  destination: string;
+  item_count: number;
+  items_summary: string[];
+}
+
+/** Looks up delivery tracking for a placed order using Order Number plus verifying email or phone. */
+export const lookupOrderTracking = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({
+        order_number: z.string().trim().min(4, "Enter a valid order number").max(40),
+        contact: z.string().trim().min(3, "Enter the order phone or email").max(160),
+      })
+      .parse(input),
+  )
+  .handler(
+    async ({
+      data,
+    }): Promise<{ ok: true; order: TrackedOrderSummary } | { ok: false; error: string }> => {
+      const normalizedNumber = data.order_number.replace(/^#/, "").trim().toUpperCase();
+      const contactRaw = data.contact.trim().toLowerCase();
+      const contactDigits = contactRaw.replace(/\D/g, "").slice(-10);
+
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: order, error } = await supabaseAdmin
+          .from("orders")
+          .select("*, order_items(*)")
+          .ilike("order_number", normalizedNumber)
+          .maybeSingle();
+
+        if (error || !order) {
+          return {
+            ok: false,
+            error: "No placed order found with that order number. Please verify and try again.",
+          };
+        }
+
+        const orderEmail = (order.customer_email || "").trim().toLowerCase();
+        const orderPhoneDigits = (order.customer_phone || "").replace(/\D/g, "").slice(-10);
+        const matchesEmail = Boolean(orderEmail && contactRaw === orderEmail);
+        const matchesPhone = Boolean(
+          contactDigits.length >= 6 && orderPhoneDigits && orderPhoneDigits.endsWith(contactDigits),
+        );
+
+        if (!matchesEmail && !matchesPhone) {
+          return {
+            ok: false,
+            error: "Phone number or email does not match this order.",
+          };
+        }
+
+        const addr = (order.shipping_address ?? {}) as Record<string, unknown>;
+        const items = Array.isArray(order.order_items) ? order.order_items : [];
+        return {
+          ok: true,
+          order: {
+            id: order.id,
+            order_number: order.order_number,
+            order_status: order.order_status,
+            payment_status: order.payment_status,
+            payment_method: order.payment_method,
+            courier_name: order.courier_name,
+            tracking_number: order.tracking_number,
+            tracking_url: order.tracking_url,
+            shipped_at: order.shipped_at,
+            delivered_at: order.delivered_at,
+            created_at: order.created_at,
+            total_amount: order.total_amount,
+            destination: [addr["city"], addr["state"]].filter(Boolean).join(", ") || "India",
+            item_count: items.reduce((s, it) => s + (it.quantity || 1), 0),
+            items_summary: items.map((it) => `${it.product_title} × ${it.quantity}`),
+          },
+        };
+      } catch (err) {
+        console.error("Order tracking lookup error:", err);
+        return {
+          ok: false,
+          error: "Could not look up that order right now. Please try again.",
+        };
+      }
+    },
+  );

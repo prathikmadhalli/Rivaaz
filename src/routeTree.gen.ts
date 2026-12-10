@@ -16,6 +16,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as EverydayRouteImport } from './routes/everyday'
 import { Route as HeritageRouteImport } from './routes/heritage'
 import { Route as RoyalCoutureRouteImport } from './routes/royal-couture'
+import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
 import { Route as SareeSlugRouteImport } from './routes/saree.$slug'
 import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay-webhook'
@@ -56,6 +57,11 @@ const RoyalCoutureRoute = RoyalCoutureRouteImport.update({
   path: '/royal-couture',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackOrderRoute = TrackOrderRouteImport.update({
+  id: '/track-order',
+  path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderIdRoute = OrderIdRouteImport.update({
   id: '/order/$id',
   path: '/order/$id',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/everyday'
     | '/heritage'
     | '/royal-couture'
+    | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
     | '/api/public/razorpay-webhook'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/everyday'
     | '/heritage'
     | '/royal-couture'
+    | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
     | '/api/public/razorpay-webhook'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/everyday'
     | '/heritage'
     | '/royal-couture'
+    | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
     | '/api/public/razorpay-webhook'
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   EverydayRoute: typeof EverydayRoute
   HeritageRoute: typeof HeritageRoute
   RoyalCoutureRoute: typeof RoyalCoutureRoute
+  TrackOrderRoute: typeof TrackOrderRoute
   OrderIdRoute: typeof OrderIdRoute
   SareeSlugRoute: typeof SareeSlugRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoyalCoutureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track-order': {
+      id: '/track-order'
+      path: '/track-order'
+      fullPath: '/track-order'
+      preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order/$id': {
       id: '/order/$id'
       path: '/order/$id'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   EverydayRoute: EverydayRoute,
   HeritageRoute: HeritageRoute,
   RoyalCoutureRoute: RoyalCoutureRoute,
+  TrackOrderRoute: TrackOrderRoute,
   OrderIdRoute: OrderIdRoute,
   SareeSlugRoute: SareeSlugRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,

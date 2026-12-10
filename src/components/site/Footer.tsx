@@ -40,7 +40,7 @@ export function Footer() {
         <div className="flex flex-col gap-2">
           <p className="micro-xs mb-1 text-champagne/80">Care &amp; Policies</p>
           <Link
-            to="/account"
+            to="/track-order"
             className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
           >
             Track my order
