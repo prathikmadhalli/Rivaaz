@@ -429,7 +429,7 @@ function CheckoutPage() {
                     <m.icon className="h-5 w-5 shrink-0 stroke-[1.25] text-champagne" />
                     <span className="flex flex-col">
                       <span className="text-sm text-champagne">{m.label}</span>
-                      <span className="text-xs text-champagne/80">
+                      <span className="text-xs text-champagne/90">
                         {m.id === "cod" && !cod ? "Not available for this order" : m.note}
                       </span>
                     </span>

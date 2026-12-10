@@ -53,7 +53,7 @@ export function WhatsAppConcierge() {
         <MessageCircle className="h-4 w-4 shrink-0 text-amber transition-transform group-hover:rotate-12" />
         <div className="sr-only md:not-sr-only md:flex md:flex-col md:text-left">
           <span className="font-sans text-xs uppercase tracking-widest text-champagne/80 group-hover:text-champagne">
-            Atelier Stylist
+            Atelier Stylist{" "}
           </span>
           <span className="font-display text-sm text-champagne group-hover:text-ivory">
             WhatsApp Concierge
