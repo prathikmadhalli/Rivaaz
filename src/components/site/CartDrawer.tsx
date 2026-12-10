@@ -42,7 +42,7 @@ export function CartDrawer() {
           <SheetTitle className="font-display text-2xl font-normal tracking-wide text-champagne">
             Your bag
           </SheetTitle>
-          <SheetDescription className="micro-xs text-champagne/60">
+          <SheetDescription className="micro-xs text-champagne/80">
             {breakdown.subtotal - breakdown.discount >= FREE_SHIPPING_THRESHOLD
               ? "Complimentary shipping across India"
               : `Free shipping in India above ${formatINR(FREE_SHIPPING_THRESHOLD)}`}
@@ -53,7 +53,7 @@ export function CartDrawer() {
           {items.length === 0 && (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               <p className="font-display text-2xl">Your bag is waiting</p>
-              <p className="text-sm text-champagne/60">Discover a drape that feels like yours.</p>
+              <p className="text-sm text-champagne/80">Discover a drape that feels like yours.</p>
               <Button variant="pill" size="pill" onClick={() => setOpen(false)} asChild>
                 <Link to="/everyday">Explore sarees →</Link>
               </Button>
@@ -80,12 +80,12 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => remove(p.id)}
                         aria-label={`Remove ${p.title}`}
-                        className="text-champagne/50 hover:text-champagne"
+                        className="text-champagne/80 hover:text-champagne"
                       >
                         <X className="h-4 w-4" strokeWidth={1.25} />
                       </button>
                     </div>
-                    <p className="micro-xs text-champagne/55">{p.fabric_type}</p>
+                    <p className="micro-xs text-champagne/80">{p.fabric_type}</p>
                     {low && (
                       <p className="text-xs text-amber">
                         {p.stock_count === 0
@@ -132,7 +132,7 @@ export function CartDrawer() {
                 </span>
                 <button
                   type="button"
-                  className="micro-xs text-champagne/60 hover:text-champagne underline"
+                  className="micro-xs text-champagne/85 hover:text-champagne underline"
                   onClick={clearCoupon}
                 >
                   Remove
@@ -152,7 +152,7 @@ export function CartDrawer() {
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="Coupon code"
                     aria-label="Coupon code"
-                    className="flex-1 border border-hairline bg-transparent px-3 py-2 text-sm uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal placeholder:text-champagne/40 focus:border-champagne/50 focus:outline-none"
+                    className="flex-1 border border-hairline bg-transparent px-3 py-2 text-sm uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal placeholder:text-champagne/70 focus:border-champagne/50 focus:outline-none"
                   />
                   <Button type="submit" variant="hairline" size="default">
                     Apply
@@ -160,7 +160,7 @@ export function CartDrawer() {
                 </form>
                 {couponError && <p className="text-xs text-amber">{couponError}</p>}
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-[10px] uppercase tracking-wider text-champagne/60">
+                  <p className="text-xs uppercase tracking-wider text-champagne/80">
                     Available Atelier Privileges:
                   </p>
                   <div className="flex flex-col gap-1.5">
@@ -170,15 +170,15 @@ export function CartDrawer() {
                         setCode("WELCOME10");
                         void apply("WELCOME10");
                       }}
-                      className="flex items-center justify-between border border-amber/30 bg-amber/5 px-2.5 py-1.5 text-left text-xs text-champagne hover:border-amber transition-colors"
+                      className="flex items-center justify-between border border-amber/30 bg-amber/5 px-2.5 py-2 text-left text-xs text-champagne hover:border-amber transition-colors"
                     >
                       <div>
                         <span className="font-mono font-medium text-amber">WELCOME10</span>
-                        <span className="ml-2 text-[11px] text-champagne/75">
+                        <span className="ml-2 text-xs text-champagne/85">
                           10% Off First Acquisition
                         </span>
                       </div>
-                      <span className="text-[10px] font-medium uppercase tracking-wider text-amber">
+                      <span className="text-xs font-medium uppercase tracking-wider text-amber">
                         Apply
                       </span>
                     </button>
@@ -189,25 +189,25 @@ export function CartDrawer() {
                           setCode("ROYAL15");
                           void apply("ROYAL15");
                         }}
-                        className="flex items-center justify-between border border-amber/30 bg-amber/5 px-2.5 py-1.5 text-left text-xs text-champagne hover:border-amber transition-colors"
+                        className="flex items-center justify-between border border-amber/30 bg-amber/5 px-2.5 py-2 text-left text-xs text-champagne hover:border-amber transition-colors"
                       >
                         <div>
                           <span className="font-mono font-medium text-amber">ROYAL15</span>
-                          <span className="ml-2 text-[11px] text-champagne/75">
+                          <span className="ml-2 text-xs text-champagne/85">
                             15% Off Royal Couture
                           </span>
                         </div>
-                        <span className="text-[10px] font-medium uppercase tracking-wider text-amber">
+                        <span className="text-xs font-medium uppercase tracking-wider text-amber">
                           Apply
                         </span>
                       </button>
                     ) : (
-                      <div className="flex items-center justify-between border border-hairline px-2.5 py-1.5 text-xs text-champagne/45 opacity-60">
+                      <div className="flex items-center justify-between border border-hairline px-2.5 py-2 text-xs text-champagne/80">
                         <div>
                           <span className="font-mono font-medium">ROYAL15</span>
-                          <span className="ml-2 text-[11px]">15% Off (Orders above ₹50,000)</span>
+                          <span className="ml-2 text-xs">15% Off (Orders above ₹50,000)</span>
                         </div>
-                        <span className="text-[10px]">
+                        <span className="text-xs">
                           Add {formatINR(50000 - breakdown.subtotal)} to unlock
                         </span>
                       </div>
@@ -217,7 +217,7 @@ export function CartDrawer() {
               </div>
             )}
             <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between text-champagne/75">
+              <div className="flex justify-between text-champagne/85">
                 <dt>Subtotal</dt>
                 <dd>{formatINR(breakdown.subtotal)}</dd>
               </div>
@@ -227,7 +227,7 @@ export function CartDrawer() {
                   <dd>−{formatINR(breakdown.discount)}</dd>
                 </div>
               )}
-              <div className="flex justify-between text-champagne/75">
+              <div className="flex justify-between text-champagne/85">
                 <dt>Shipping (India)</dt>
                 <dd>
                   {breakdown.shipping === 0 ? "Complimentary" : formatINR(breakdown.shipping)}

@@ -49,10 +49,10 @@ export function WhatsAppConcierge() {
         </span>
         <MessageCircle className="h-4 w-4 text-amber transition-transform group-hover:rotate-12" />
         <div className="flex flex-col text-left">
-          <span className="font-sans text-[10px] uppercase tracking-widest text-champagne/60 group-hover:text-champagne/80">
+          <span className="font-sans text-xs uppercase tracking-widest text-champagne/80 group-hover:text-champagne">
             Atelier Stylist
           </span>
-          <span className="font-display text-xs text-champagne group-hover:text-ivory">
+          <span className="font-display text-sm text-champagne group-hover:text-ivory">
             WhatsApp Concierge
           </span>
         </div>

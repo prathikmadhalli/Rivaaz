@@ -19,17 +19,17 @@ export function OrderTracker({ status }: { status: OrderStatus }) {
                   "flex h-7 w-7 items-center justify-center rounded-full border " +
                   (done
                     ? "border-champagne bg-champagne text-espresso-deep"
-                    : "border-hairline text-champagne/40")
+                    : "border-hairline text-champagne/80")
                 }
                 aria-current={i === current ? "step" : undefined}
               >
                 {done ? (
                   <Check className="h-3.5 w-3.5" />
                 ) : (
-                  <span className="text-[10px]">{i + 1}</span>
+                  <span className="text-xs">{i + 1}</span>
                 )}
               </span>
-              <span className={"micro-xs " + (done ? "text-champagne" : "text-champagne/45")}>
+              <span className={"micro-xs " + (done ? "text-champagne" : "text-champagne/80")}>
                 {ORDER_STATUS_LABEL[s]}
               </span>
             </div>

@@ -145,14 +145,14 @@ export function Collection({
               className={
                 "flex items-center gap-2 border px-3.5 py-1.5 font-sans text-xs uppercase tracking-wider transition-colors " +
                 (showFilters || hasActiveFilters
-                  ? "border-amber bg-amber/15 text-amber"
+                  ? "border-amber bg-espresso-deep/80 text-amber"
                   : "border-hairline text-champagne/80 hover:border-champagne/40")
               }
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>{showFilters ? "Hide Filters" : "Filter Sarees"}</span>
               {hasActiveFilters && (
-                <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber text-[9px] font-bold text-espresso">
+                <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber text-xs font-bold text-espresso-deep">
                   !
                 </span>
               )}
@@ -164,8 +164,8 @@ export function Collection({
               className={
                 "flex items-center gap-1.5 border px-3 py-1.5 font-sans text-xs uppercase tracking-wider transition-colors " +
                 (onlySale
-                  ? "border-amber bg-amber/25 text-amber font-semibold"
-                  : "border-hairline text-champagne/75 hover:border-amber hover:text-amber")
+                  ? "border-amber bg-espresso-deep/80 text-amber font-semibold"
+                  : "border-hairline text-champagne/85 hover:border-amber hover:text-amber")
               }
             >
               <Sparkles className="h-3 w-3 text-amber" />
@@ -176,7 +176,7 @@ export function Collection({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="flex items-center gap-1 text-xs text-champagne/60 hover:text-amber transition-colors"
+                className="flex items-center gap-1 text-xs text-champagne/80 hover:text-amber transition-colors"
               >
                 <RotateCcw className="h-3 w-3" /> Clear
               </button>
@@ -184,11 +184,11 @@ export function Collection({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-champagne/50">
+            <span className="hidden sm:inline text-xs text-champagne/80">
               Showing {sorted.length} {sorted.length === 1 ? "drape" : "drapes"}
             </span>
             <div className="flex items-center gap-2">
-              <ArrowUpDown className="h-3.5 w-3.5 text-champagne/50" />
+              <ArrowUpDown className="h-3.5 w-3.5 text-champagne/80" />
               <label htmlFor="sort-by" className="sr-only">
                 Sort Sarees
               </label>
@@ -218,7 +218,7 @@ export function Collection({
           <div className="grid gap-6 border-t border-hairline/60 pt-5 md:grid-cols-3">
             {/* Fabric Filter */}
             <div>
-              <p className="micro-xs mb-3 text-champagne/70">Handloom Fabric</p>
+              <p className="micro-xs mb-3 text-champagne/85">Handloom Fabric</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by fabric">
                 {fabrics.map((f) => (
                   <button
@@ -232,7 +232,7 @@ export function Collection({
                         ? variant === "royal"
                           ? "border-amber bg-amber/25 text-ivory font-medium"
                           : "border-champagne/70 bg-champagne/15 text-champagne font-medium"
-                        : "border-hairline text-champagne/65 hover:border-champagne/40")
+                        : "border-hairline text-champagne/85 hover:border-champagne/60")
                     }
                   >
                     {f}
@@ -243,7 +243,7 @@ export function Collection({
 
             {/* Color Shade Filter */}
             <div>
-              <p className="micro-xs mb-3 text-champagne/70">Color &amp; Tone</p>
+              <p className="micro-xs mb-3 text-champagne/85">Color &amp; Tone</p>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -252,7 +252,7 @@ export function Collection({
                     "micro-xs rounded-full border px-3 py-1.5 transition-colors " +
                     (selectedColor === "All"
                       ? "border-amber bg-amber/25 text-ivory font-medium"
-                      : "border-hairline text-champagne/65 hover:border-champagne/40")
+                      : "border-hairline text-champagne/85 hover:border-champagne/60")
                   }
                 >
                   All Colors
@@ -266,7 +266,7 @@ export function Collection({
                       "micro-xs flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 transition-colors " +
                       (selectedColor === c.label
                         ? "border-amber bg-amber/25 text-ivory font-medium"
-                        : "border-hairline text-champagne/65 hover:border-champagne/40")
+                        : "border-hairline text-champagne/85 hover:border-champagne/60")
                     }
                   >
                     <span
@@ -281,7 +281,7 @@ export function Collection({
 
             {/* Price Range Slider */}
             <div>
-              <div className="micro-xs mb-3 flex justify-between text-champagne/70">
+              <div className="micro-xs mb-3 flex justify-between text-champagne/85">
                 <span>Price Window</span>
                 <span className="font-mono text-champagne">
                   {formatINR(range[0])} – {formatINR(upper)}

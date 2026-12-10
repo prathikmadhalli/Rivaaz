@@ -99,7 +99,7 @@ function ProductPage() {
   return (
     <PageShell royal={royal}>
       <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-10 md:py-16">
-        <nav className="micro-xs mb-8 text-champagne/55" aria-label="Breadcrumb">
+        <nav className="micro-xs mb-8 text-champagne/80" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-champagne">
             Home
           </Link>{" "}
@@ -140,7 +140,7 @@ function ProductPage() {
               {hasSale && (
                 <Badge
                   variant="amber"
-                  className="border-amber/70 bg-amber font-sans text-xs font-semibold tracking-wider text-espresso shadow-md"
+                  className="border-amber/70 bg-amber font-sans text-xs font-semibold tracking-wider text-espresso-deep shadow-md"
                 >
                   {product.sale_tag ||
                     (discountPercent > 0 ? `${discountPercent}% OFF` : "FESTIVE SALE")}
@@ -158,7 +158,7 @@ function ProductPage() {
                 <Badge variant="gold">Cash on Delivery</Badge>
               )}
             </div>
-            <p className={"micro-xs " + (royal ? "text-amber" : "text-champagne/65")}>
+            <p className={"micro-xs " + (royal ? "text-amber" : "text-champagne/80")}>
               {royal ? "Royal Couture" : "Everyday Grace"}
             </p>
             <h1 className="display-title text-5xl text-champagne md:text-6xl">{product.title}</h1>
@@ -168,12 +168,12 @@ function ProductPage() {
               <div className="flex items-baseline gap-3">
                 <p className="font-display text-3xl text-ivory">{formatINR(product.price_inr)}</p>
                 {discountPercent > 0 && product.original_price_inr && (
-                  <span className="font-display text-xl text-champagne/40 line-through decoration-amber/60">
+                  <span className="font-display text-xl text-champagne/80 line-through decoration-amber/80">
                     {formatINR(product.original_price_inr)}
                   </span>
                 )}
                 {discountPercent > 0 && (
-                  <span className="rounded-full border border-amber/40 bg-amber/20 px-2.5 py-0.5 text-xs font-semibold text-amber">
+                  <span className="rounded-full border border-amber/50 bg-espresso-deep/75 px-2.5 py-0.5 text-xs font-semibold text-amber">
                     {discountPercent}% OFF
                   </span>
                 )}
@@ -187,7 +187,7 @@ function ProductPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 border border-amber/30 bg-amber/10 px-3.5 py-2 text-xs text-champagne">
+            <div className="flex items-center gap-2 border border-amber/40 bg-espresso-deep/70 px-3.5 py-2.5 text-xs text-champagne">
               <Sparkles className="h-4 w-4 shrink-0 text-amber" />
               <span>
                 Atelier Privilege: Use code{" "}
@@ -243,7 +243,7 @@ function ProductPage() {
                 {isSaved ? "In Wardrobe" : "Save to Wardrobe"}
               </Button>
             </div>
-            <p className="micro-xs text-champagne/60">
+            <p className="micro-xs text-champagne/80">
               {soldOut
                 ? "Ask us about a re-weave"
                 : product.stock_count <= 3
@@ -260,7 +260,7 @@ function ProductPage() {
             </div>
 
             <table className="mt-4 w-full text-sm">
-              <caption className="micro-xs mb-3 text-left text-champagne/60">
+              <caption className="micro-xs mb-3 text-left text-champagne/80">
                 Material &amp; specifications
               </caption>
               <tbody>
@@ -268,7 +268,7 @@ function ProductPage() {
                   <tr key={k} className="border-t border-hairline">
                     <th
                       scope="row"
-                      className="w-[45%] py-3 pr-4 text-left font-normal text-champagne/60"
+                      className="w-[45%] py-3 pr-4 text-left font-normal text-champagne/80"
                     >
                       {k}
                     </th>
@@ -284,7 +284,7 @@ function ProductPage() {
               defaultValue="wash"
               className="border-t border-hairline"
             >
-              <p className="micro-xs pt-5 text-champagne/60">Fabric care</p>
+              <p className="micro-xs pt-5 text-champagne/80">Fabric care</p>
               {(
                 [
                   ["wash", "Wash", care.wash],
@@ -296,7 +296,7 @@ function ProductPage() {
                   <AccordionTrigger className="font-display text-lg text-champagne hover:no-underline">
                     {label}
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm leading-relaxed text-champagne/75">
+                  <AccordionContent className="text-sm leading-relaxed text-champagne/85">
                     {text || "Dry clean recommended."}
                   </AccordionContent>
                 </AccordionItem>

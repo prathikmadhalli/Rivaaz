@@ -166,7 +166,7 @@ function AuthPage() {
             </p>
             <p className="mt-1 font-mono text-sm font-medium text-ivory">{pendingEmail}</p>
 
-            <div className="mt-6 flex flex-col gap-2 rounded border border-hairline/60 bg-mocha/40 p-4 text-xs text-champagne/70">
+            <div className="mt-6 flex flex-col gap-2 rounded border border-hairline/60 bg-mocha/40 p-4 text-xs text-champagne/80">
               <div className="flex items-start gap-2 text-champagne">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
                 <span className="font-medium text-champagne">Email not arriving?</span>
@@ -211,7 +211,7 @@ function AuthPage() {
             <h1 className="display-title text-4xl text-champagne md:text-5xl">
               {mode === "in" ? "Welcome back" : "Create your account"}
             </h1>
-            <p className="mt-2 text-sm text-champagne/70">
+            <p className="mt-2 text-sm text-champagne/80">
               {mode === "in"
                 ? "Sign in to track orders, manage saved drapes, and access exclusive previews."
                 : "Join Rivaaz (रिवाज़) for bespoke saree curation, member rewards, and seamless checkout."}
@@ -486,7 +486,7 @@ function AuthPage() {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-hairline" />
               </div>
-              <span className="relative bg-background px-4 font-sans text-xs uppercase tracking-widest text-champagne/50">
+              <span className="relative bg-background px-4 font-sans text-xs uppercase tracking-widest text-champagne/80">
                 Or
               </span>
             </div>
@@ -505,7 +505,7 @@ function AuthPage() {
             <div className="mt-8 flex justify-center">
               <button
                 type="button"
-                className="micro-xs text-champagne/80 underline-offset-4 hover:underline"
+                className="micro-xs text-champagne/85 underline-offset-4 hover:underline"
                 onClick={() => {
                   setMode(mode === "in" ? "up" : "in");
                   setEmailConfirmationPending(false);
@@ -527,12 +527,12 @@ function AuthPage() {
                   Google Sign-In Setup Required
                 </DialogTitle>
               </div>
-              <DialogDescription className="text-champagne/75">
+              <DialogDescription className="text-champagne/85">
                 Google OAuth is currently not activated on this Supabase project.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-3 py-2 text-xs leading-relaxed text-champagne/80">
+            <div className="flex flex-col gap-3 py-2 text-xs leading-relaxed text-champagne/85">
               <p>To enable Google Sign-In for your store:</p>
               <ol className="list-decimal space-y-1.5 pl-5">
                 <li>
@@ -552,7 +552,7 @@ function AuthPage() {
                 </li>
                 <li>Toggle on Google, paste your Client ID and Client Secret, and save.</li>
               </ol>
-              <p className="mt-1 text-champagne/60">
+              <p className="mt-1 text-champagne/80">
                 In the meantime, you can seamlessly sign in or register using{" "}
                 <strong>Email &amp; Password</strong> below.
               </p>

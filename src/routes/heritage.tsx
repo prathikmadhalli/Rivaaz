@@ -61,7 +61,7 @@ function HeritagePage() {
         <div className="absolute inset-0 bg-fade-left" />
         <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-14 md:px-10">
           <div>
-            <p className="micro-xs text-champagne/75">Heritage</p>
+            <p className="micro-xs text-champagne/85">Heritage</p>
             <h1 className="display-title mt-3 text-6xl text-champagne md:text-8xl">
               The hand, the loom, the drape
             </h1>
@@ -74,7 +74,7 @@ function HeritagePage() {
             <article key={c.place} className="bg-mocha p-8 md:p-12">
               <p className="micro-xs text-amber">{c.place}</p>
               <h2 className="mt-3 font-display text-4xl text-champagne">{c.craft}</h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-champagne/75">{c.note}</p>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-champagne/80">{c.note}</p>
             </article>
           ))}
         </div>
@@ -92,7 +92,7 @@ function HeritagePage() {
           ].map(([t, d]) => (
             <div key={t} className="border-t border-hairline pt-6">
               <h3 className="font-display text-2xl text-champagne">{t}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-champagne/70">{d}</p>
+              <p className="mt-3 text-sm leading-relaxed text-champagne/80">{d}</p>
             </div>
           ))}
         </div>

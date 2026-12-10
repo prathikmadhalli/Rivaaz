@@ -16,14 +16,6 @@
   --font-display: "Cormorant Garamond", "Cormorant", Georgia, serif;
   --font-sans: "Jost", "Helvetica Neue", Arial, sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -44,19 +36,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
   /* Brand tokens */
   --color-mocha: var(--mocha);
@@ -74,14 +53,25 @@
 :root {
   --radius: 0.125rem;
 
+  /* Unified 8-step spacing scale */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 1rem; /* 16px */
+  --space-4: 1.5rem; /* 24px */
+  --space-5: 2rem; /* 32px */
+  --space-6: 3rem; /* 48px */
+  --space-7: 4rem; /* 64px */
+  --space-8: 6rem; /* 96px */
+  --header-offset: 6.5rem;
+
   --mocha: oklch(0.408 0.04 69.3); /* #584632 */
   --mocha-light: oklch(0.468 0.043 67.7);
   --espresso: oklch(0.317 0.032 68.2); /* #3D2F20 */
   --espresso-deep: oklch(0.252 0.024 66.4); /* #2A2016 */
   --champagne: oklch(0.894 0.079 85.4); /* #F4D9A0 */
   --ivory: oklch(0.96 0.03 85.6); /* #FBF1DC */
-  --amber: oklch(0.649 0.132 60.4); /* #C8792C */
-  --hairline: oklch(0.894 0.079 85.4 / 0.2);
+  --amber: oklch(0.815 0.118 73); /* #F1B664: >= 4.7:1 on mocha/card, >= 8.8:1 vs espresso-deep */
+  --hairline: oklch(0.894 0.079 85.4 / 0.24);
   --overlay: oklch(0.2 0.02 66 / 0.72);
   --success: oklch(0.78 0.11 120);
 
@@ -96,29 +86,14 @@
   --secondary: var(--espresso);
   --secondary-foreground: var(--champagne);
   --muted: oklch(0.364 0.035 69.9);
-  --muted-foreground: oklch(0.894 0.079 85.4 / 0.68);
+  --muted-foreground: oklch(0.894 0.079 85.4 / 0.85);
   --accent: var(--amber);
-  --accent-foreground: var(--ivory);
+  --accent-foreground: var(--espresso-deep);
   --destructive: oklch(0.62 0.17 32);
   --destructive-foreground: var(--ivory);
-  --border: oklch(0.894 0.079 85.4 / 0.2);
-  --input: oklch(0.894 0.079 85.4 / 0.28);
+  --border: oklch(0.894 0.079 85.4 / 0.24);
+  --input: oklch(0.894 0.079 85.4 / 0.32);
   --ring: var(--amber);
-
-  --chart-1: var(--champagne);
-  --chart-2: var(--amber);
-  --chart-3: oklch(0.75 0.1 75);
-  --chart-4: oklch(0.55 0.09 62);
-  --chart-5: oklch(0.96 0.03 85.6);
-
-  --sidebar: var(--espresso);
-  --sidebar-foreground: var(--champagne);
-  --sidebar-primary: var(--amber);
-  --sidebar-primary-foreground: var(--ivory);
-  --sidebar-accent: var(--mocha);
-  --sidebar-accent-foreground: var(--champagne);
-  --sidebar-border: var(--hairline);
-  --sidebar-ring: var(--amber);
 
   --gradient-espresso: linear-gradient(180deg, oklch(0.308 0.03 68.4), oklch(0.408 0.04 69.3));
   --gradient-royal:
@@ -172,16 +147,16 @@
 }
 @utility micro {
   font-family: var(--font-sans);
-  font-size: 10.5px;
-  line-height: 1.6;
-  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 @utility micro-xs {
   font-family: var(--font-sans);
-  font-size: 9px;
-  line-height: 1.7;
-  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 @utility display-title {

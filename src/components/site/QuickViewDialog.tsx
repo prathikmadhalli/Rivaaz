@@ -25,29 +25,29 @@ export function QuickViewDialog({
               className="aspect-[4/5] h-full w-full object-cover"
             />
             <div className="flex flex-col gap-4 p-7">
-              <p className="micro-xs text-champagne/60">{product.fabric_type}</p>
+              <p className="micro-xs text-champagne/80">{product.fabric_type}</p>
               <DialogTitle className="font-display text-3xl font-normal text-champagne">
                 {product.title}
               </DialogTitle>
               <RatingBadge rating={Number(product.avg_rating)} count={product.review_count} />
-              <DialogDescription className="text-sm leading-relaxed text-champagne/75">
+              <DialogDescription className="text-sm leading-relaxed text-champagne/85">
                 {product.description}
               </DialogDescription>
               <dl className="grid grid-cols-2 gap-3 border-y border-hairline py-4 text-xs">
                 <div>
-                  <dt className="micro-xs text-champagne/50">Weave</dt>
+                  <dt className="micro-xs text-champagne/80">Weave</dt>
                   <dd>{product.weave_technique}</dd>
                 </div>
                 <div>
-                  <dt className="micro-xs text-champagne/50">Origin</dt>
+                  <dt className="micro-xs text-champagne/80">Origin</dt>
                   <dd>{product.weave_origin}</dd>
                 </div>
                 <div>
-                  <dt className="micro-xs text-champagne/50">Blouse</dt>
+                  <dt className="micro-xs text-champagne/80">Blouse</dt>
                   <dd>{product.blouse_details}</dd>
                 </div>
                 <div>
-                  <dt className="micro-xs text-champagne/50">Drape</dt>
+                  <dt className="micro-xs text-champagne/80">Drape</dt>
                   <dd>{product.weight_feel}</dd>
                 </div>
               </dl>
@@ -68,7 +68,7 @@ export function QuickViewDialog({
                   to="/saree/$slug"
                   params={{ slug: product.slug }}
                   onClick={onClose}
-                  className="micro py-2 text-center text-champagne/70 hover:text-champagne"
+                  className="micro py-2 text-center text-champagne/85 hover:text-champagne"
                 >
                   View full details →
                 </Link>

@@ -14,9 +14,9 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
         outline: "text-foreground",
-        gold: "rounded-none border-champagne/40 bg-espresso-deep/70 text-champagne font-sans uppercase tracking-[0.18em] text-[9px] font-normal",
+        gold: "rounded-none border-champagne/40 bg-espresso-deep/80 text-champagne font-sans uppercase tracking-[0.14em] text-xs font-normal",
         amber:
-          "rounded-none border-amber/60 bg-amber/20 text-ivory font-sans uppercase tracking-[0.18em] text-[9px] font-normal",
+          "rounded-none border-amber/60 bg-espresso-deep/80 text-amber font-sans uppercase tracking-[0.14em] text-xs font-normal",
       },
     },
     defaultVariants: {

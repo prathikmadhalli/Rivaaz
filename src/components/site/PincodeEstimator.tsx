@@ -344,7 +344,7 @@ export function PincodeEstimator({
       {!estimate ? (
         <form onSubmit={handleCheck} className="mt-3 flex gap-2">
           <div className="relative flex-1">
-            <MapPin className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-champagne/40" />
+            <MapPin className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-champagne/75" />
             <input
               type="text"
               maxLength={6}
@@ -354,12 +354,12 @@ export function PincodeEstimator({
                 setError("");
               }}
               placeholder="Enter 6-digit Delivery PIN (e.g. 560001)"
-              className="w-full border border-champagne/30 bg-espresso/60 py-2 pl-9 pr-3 text-xs tracking-wider text-champagne placeholder:text-champagne/35 focus:border-amber focus:outline-none"
+              className="w-full border border-champagne/30 bg-espresso/60 py-2 pl-9 pr-3 text-xs tracking-wider text-champagne placeholder:text-champagne/70 focus:border-amber focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="border border-amber/60 bg-amber/15 px-4 py-2 font-sans text-xs uppercase tracking-wider text-amber transition-colors hover:bg-amber hover:text-espresso"
+            className="border border-amber/60 bg-espresso-deep/80 px-4 py-2 font-sans text-xs uppercase tracking-wider text-amber transition-colors hover:bg-amber hover:text-espresso-deep"
           >
             Check
           </button>
@@ -375,21 +375,21 @@ export function PincodeEstimator({
                 Delivered by <span className="font-medium text-ivory">{estimate.dateStr}</span> (by
                 7:00 PM)
               </p>
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-champagne/75">
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-champagne/85">
                 <span className="font-medium text-amber">{estimate.region}</span>
-                <span className="text-champagne/40">•</span>
+                <span className="text-champagne/80">•</span>
                 <span className="inline-flex items-center gap-1">
                   {estimate.airExpress && <Plane className="h-2.5 w-2.5 text-amber" />}
                   {estimate.transitTier}
                 </span>
               </p>
-              <p className="mt-1 text-[11px] text-amber/90">
+              <p className="mt-1 text-xs text-amber">
                 Dispatches within 24–48 hours in tamper-evident sealed luxury packaging
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-champagne/15 pt-2.5 text-[11px] text-champagne/70">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-champagne/15 pt-2.5 text-xs text-champagne/80">
             <span className="flex items-center gap-1">
               <Sparkles className="h-3 w-3 text-amber/80" /> Complimentary Handloom Transit
               Insurance

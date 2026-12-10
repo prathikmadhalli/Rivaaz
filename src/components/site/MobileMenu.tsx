@@ -52,7 +52,7 @@ export function MobileMenu({
                   await signOut();
                   close();
                 }}
-                className="micro text-left text-champagne/60"
+                className="micro text-left text-champagne/85 hover:text-champagne"
               >
                 Sign out
               </button>

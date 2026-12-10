@@ -191,7 +191,7 @@ function AccountPage() {
       <div className="mx-auto max-w-[1000px] px-5 py-16 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-8">
           <div>
-            <p className="micro-xs text-champagne/60">{user?.email}</p>
+            <p className="micro-xs text-champagne/80">{user?.email}</p>
             <h1 className="display-title mt-2 text-4xl text-champagne md:text-5xl">
               Namaste, {displayName}
             </h1>
@@ -230,7 +230,7 @@ function AccountPage() {
               "flex items-center gap-2 border-b-2 pb-3 font-sans text-sm tracking-wider uppercase transition-colors " +
               (activeTab === "orders"
                 ? "border-amber text-champagne font-medium"
-                : "border-transparent text-champagne/60 hover:text-champagne")
+                : "border-transparent text-champagne/80 hover:text-champagne")
             }
           >
             <Package className="h-4 w-4" />
@@ -243,7 +243,7 @@ function AccountPage() {
               "flex items-center gap-2 border-b-2 pb-3 font-sans text-sm tracking-wider uppercase transition-colors " +
               (activeTab === "wishlist"
                 ? "border-amber text-champagne font-medium"
-                : "border-transparent text-champagne/60 hover:text-champagne")
+                : "border-transparent text-champagne/80 hover:text-champagne")
             }
           >
             <Heart className="h-4 w-4" />
@@ -256,7 +256,7 @@ function AccountPage() {
               "flex items-center gap-2 border-b-2 pb-3 font-sans text-sm tracking-wider uppercase transition-colors " +
               (activeTab === "profile"
                 ? "border-amber text-champagne font-medium"
-                : "border-transparent text-champagne/60 hover:text-champagne")
+                : "border-transparent text-champagne/80 hover:text-champagne")
             }
           >
             <User className="h-4 w-4" />
@@ -273,22 +273,22 @@ function AccountPage() {
               </div>
               <div className="mt-4 flex flex-col gap-3 text-sm">
                 <div>
-                  <span className="micro-xs text-champagne/50">Full Name</span>
+                  <span className="micro-xs text-champagne/80">Full Name</span>
                   <p className="font-medium text-champagne">{displayName}</p>
                 </div>
                 <div>
-                  <span className="micro-xs text-champagne/50">Email</span>
+                  <span className="micro-xs text-champagne/80">Email</span>
                   <p className="font-mono text-champagne/90">{user?.email}</p>
                 </div>
                 <div>
-                  <span className="micro-xs text-champagne/50">Mobile Number</span>
+                  <span className="micro-xs text-champagne/80">Mobile Number</span>
                   <p className="flex items-center gap-2 text-champagne">
                     <Phone className="h-3.5 w-3.5 text-amber" />
                     {displayPhone}
                   </p>
                 </div>
                 <div>
-                  <span className="micro-xs text-champagne/50">Age</span>
+                  <span className="micro-xs text-champagne/80">Age</span>
                   <p className="flex items-center gap-2 text-champagne">
                     <Calendar className="h-3.5 w-3.5 text-amber" />
                     {displayAge}
@@ -304,18 +304,18 @@ function AccountPage() {
               </div>
               <div className="mt-4 flex flex-col gap-3 text-sm">
                 <div>
-                  <span className="micro-xs text-champagne/50">Primary Delivery Address</span>
+                  <span className="micro-xs text-champagne/80">Primary Delivery Address</span>
                   <p className="font-medium text-champagne">{displayLocation}</p>
                 </div>
                 <div>
-                  <span className="micro-xs text-champagne/50">Styling Preference</span>
+                  <span className="micro-xs text-champagne/80">Styling Preference</span>
                   <p className="flex items-center gap-2 font-medium text-champagne">
                     <Sparkles className="h-3.5 w-3.5 text-amber" />
                     {displayPreference}
                   </p>
                 </div>
                 <div className="mt-2 pt-2 border-t border-hairline/50">
-                  <span className="micro-xs text-champagne/50">Account Status</span>
+                  <span className="micro-xs text-champagne/80">Account Status</span>
                   <p className="mt-1 inline-flex items-center gap-1.5 rounded bg-amber/15 px-2.5 py-1 text-xs font-medium text-amber">
                     Verified Royal Patron
                   </p>
@@ -328,13 +328,13 @@ function AccountPage() {
         {activeTab === "orders" && (
           <div className="mt-8">
             {!ready || isLoading ? (
-              <p className="py-20 text-center font-display text-2xl text-champagne/60">
+              <p className="py-20 text-center font-display text-2xl text-champagne/80">
                 Loading your orders…
               </p>
             ) : orders.length === 0 ? (
               <div className="py-20 text-center">
-                <p className="font-display text-2xl text-champagne/70">No orders yet</p>
-                <p className="mt-2 text-sm text-champagne/50">
+                <p className="font-display text-2xl text-champagne/85">No orders yet</p>
+                <p className="mt-2 text-sm text-champagne/80">
                   Your handwoven heirloom pieces and invoices will appear here.
                 </p>
                 <Button variant="pill" size="pill" className="mt-6" asChild>
@@ -373,7 +373,7 @@ function AccountPage() {
                           <span className="font-display text-xl text-champagne">
                             {o.order_number}
                           </span>
-                          <span className="text-xs text-champagne/60">
+                          <span className="text-xs text-champagne/80">
                             {new Date(o.created_at).toLocaleDateString("en-IN", {
                               day: "numeric",
                               month: "short",
@@ -389,7 +389,7 @@ function AccountPage() {
                               "micro-xs " +
                               (o.order_status === "cancelled"
                                 ? "text-amber font-medium"
-                                : "text-champagne/70")
+                                : "text-champagne/85")
                             }
                           >
                             {ORDER_STATUS_LABEL[o.order_status]} ·{" "}

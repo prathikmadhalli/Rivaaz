@@ -33,10 +33,10 @@ export function Reviews({ product }: { product: Product }) {
         <div>
           <p className="font-display text-6xl text-champagne">
             {avg.toFixed(1)}
-            <span className="text-2xl text-champagne/50"> / 5.0</span>
+            <span className="text-2xl text-champagne/80"> / 5.0</span>
           </p>
           <StarRating value={avg} size={16} className="mt-2" />
-          <p className="micro-xs mt-2 text-champagne/60">{reviews.length} verified reviews</p>
+          <p className="micro-xs mt-2 text-champagne/80">{reviews.length} verified reviews</p>
           <ul className="mt-6 space-y-2">
             {counts.map(({ star, n }) => (
               <li key={star}>
@@ -46,7 +46,7 @@ export function Reviews({ product }: { product: Product }) {
                   aria-pressed={filter === star}
                   className={
                     "flex w-full items-center gap-3 text-xs " +
-                    (filter === star ? "text-ivory" : "text-champagne/70")
+                    (filter === star ? "text-ivory" : "text-champagne/85")
                   }
                 >
                   <span className="w-6">{star}★</span>
@@ -75,7 +75,7 @@ export function Reviews({ product }: { product: Product }) {
 
         <ul className="flex flex-col divide-y divide-hairline">
           {shown.length === 0 && (
-            <li className="py-6 text-sm text-champagne/60">
+            <li className="py-6 text-sm text-champagne/80">
               {reviews.length
                 ? "No reviews with this rating yet."
                 : "No reviews yet — reviews open to customers once their saree is delivered."}
@@ -91,7 +91,7 @@ export function Reviews({ product }: { product: Product }) {
                     <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} /> Verified buyer
                   </span>
                 )}
-                <span className="micro-xs text-champagne/45">
+                <span className="micro-xs text-champagne/80">
                   {new Date(r.created_at).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",
@@ -100,7 +100,7 @@ export function Reviews({ product }: { product: Product }) {
                 </span>
               </div>
               <h3 className="mt-3 font-display text-xl text-champagne">{r.title}</h3>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-champagne/75">
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-champagne/85">
                 {r.comment}
               </p>
               {r.review_image && (
@@ -139,7 +139,7 @@ function ReviewForm({ product }: { product: Product }) {
 
   if (!user) {
     return (
-      <p className="mt-8 text-xs leading-relaxed text-champagne/60">
+      <p className="mt-8 text-xs leading-relaxed text-champagne/80">
         Bought this saree?{" "}
         <Link to="/auth" className="text-champagne underline underline-offset-4">
           Sign in
@@ -150,7 +150,7 @@ function ReviewForm({ product }: { product: Product }) {
   }
   if (!orderId) {
     return (
-      <p className="mt-8 text-xs leading-relaxed text-champagne/60">
+      <p className="mt-8 text-xs leading-relaxed text-champagne/80">
         Reviews open once this saree has been delivered to you.
       </p>
     );

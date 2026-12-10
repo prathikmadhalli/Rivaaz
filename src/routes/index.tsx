@@ -84,11 +84,11 @@ function Index() {
         <div className="absolute inset-0 bg-fade-left" />
         <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-center px-5 md:px-10">
           <div className="max-w-md">
-            <p className="micro-xs text-champagne/75">Heritage</p>
+            <p className="micro-xs text-champagne/85">Heritage</p>
             <h2 className="display-title mt-3 text-5xl text-champagne md:text-6xl">
               Woven by hand, worn for generations
             </h2>
-            <p className="mt-5 text-sm leading-relaxed text-champagne/75">
+            <p className="mt-5 text-sm leading-relaxed text-champagne/85">
               We work directly with weaving families in Kanchipuram, Varanasi, Yeola and Chanderi —
               so every rupee honours the hands behind the loom.
             </p>

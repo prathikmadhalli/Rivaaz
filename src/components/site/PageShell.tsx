@@ -28,11 +28,11 @@ export function SectionHeading({
   return (
     <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className={"micro-xs " + (royal ? "text-amber" : "text-champagne/70")}>{eyebrow}</p>
+        <p className={"micro-xs " + (royal ? "text-amber" : "text-champagne/80")}>{eyebrow}</p>
         <h2 className="display-title mt-3 text-5xl text-champagne md:text-7xl">{title}</h2>
       </div>
       {description && (
-        <p className="max-w-md text-sm leading-relaxed text-champagne/70">{description}</p>
+        <p className="max-w-md text-sm leading-relaxed text-champagne/80">{description}</p>
       )}
     </div>
   );

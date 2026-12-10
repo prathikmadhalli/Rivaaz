@@ -33,7 +33,7 @@ export function SearchDialog({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search Kanjeevaram, linen, Varanasi…"
-          className="w-full border-b border-hairline bg-transparent px-6 py-5 font-display text-2xl text-champagne placeholder:text-champagne/35 focus:outline-none"
+          className="w-full border-b border-hairline bg-transparent px-6 py-5 font-display text-2xl text-champagne placeholder:text-champagne/70 focus:outline-none"
         />
         <ul className="max-h-[60vh] overflow-y-auto p-2">
           {results.map((p) => (
@@ -47,14 +47,14 @@ export function SearchDialog({
                 <img src={p.images[0]} alt="" className="h-16 w-12 object-cover" loading="lazy" />
                 <div className="flex-1">
                   <p className="font-display text-lg">{p.title}</p>
-                  <p className="micro-xs text-champagne/60">{p.fabric_type}</p>
+                  <p className="micro-xs text-champagne/80">{p.fabric_type}</p>
                 </div>
-                <span className="text-sm text-champagne/80">{formatINR(p.price_inr)}</span>
+                <span className="text-sm text-champagne/85">{formatINR(p.price_inr)}</span>
               </Link>
             </li>
           ))}
           {results.length === 0 && (
-            <li className="p-6 text-center text-sm text-champagne/60">No sarees match “{q}”.</li>
+            <li className="p-6 text-center text-sm text-champagne/80">No sarees match “{q}”.</li>
           )}
         </ul>
       </DialogContent>

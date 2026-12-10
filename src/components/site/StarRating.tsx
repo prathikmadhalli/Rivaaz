@@ -38,11 +38,11 @@ export function StarRating({
 }
 
 export function RatingBadge({ rating, count }: { rating: number; count: number }) {
-  if (!count) return <span className="micro-xs text-champagne/50">New arrival</span>;
+  if (!count) return <span className="micro-xs text-champagne/80">New arrival</span>;
   return (
     <span className="inline-flex items-center gap-1.5">
-      <StarRating value={Number(rating)} size={11} />
-      <span className="micro-xs text-champagne/70">
+      <StarRating value={Number(rating)} size={12} />
+      <span className="micro-xs text-champagne/80">
         {Number(rating).toFixed(1)} ({count})
       </span>
     </span>

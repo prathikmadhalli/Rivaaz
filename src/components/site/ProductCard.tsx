@@ -56,7 +56,7 @@ export function ProductCard({
           {hasSale && (
             <Badge
               variant="amber"
-              className="border-amber/70 bg-amber font-sans text-[10px] font-semibold tracking-wider text-espresso shadow-md"
+              className="border-amber/70 bg-amber font-sans text-xs font-semibold tracking-wider text-espresso-deep shadow-md"
             >
               {product.sale_tag ||
                 (discountPercent > 0 ? `${discountPercent}% OFF` : "FESTIVE SALE")}
@@ -80,10 +80,10 @@ export function ProductCard({
             toggleWishlist(product.id, product.title);
           }}
           aria-label={isSaved ? "Remove from saved wardrobe" : "Save to wardrobe"}
-          className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-champagne/30 bg-espresso/80 text-champagne backdrop-blur-md transition-all hover:scale-110 hover:border-amber"
+          className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-champagne/40 bg-espresso/85 text-champagne backdrop-blur-md transition-all hover:scale-110 hover:border-amber"
         >
           <Heart
-            className={"h-4 w-4 " + (isSaved ? "fill-amber text-amber" : "text-champagne/80")}
+            className={"h-4 w-4 " + (isSaved ? "fill-amber text-amber" : "text-champagne/90")}
             strokeWidth={1.5}
           />
         </button>
@@ -91,7 +91,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/80 px-3 py-2 text-champagne backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/85 px-3 py-2 text-champagne backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
           >
             <Eye className="h-3.5 w-3.5" strokeWidth={1.25} />
             <span className="micro-xs">Quick view</span>
@@ -106,7 +106,7 @@ export function ProductCard({
             {product.craft_hours ? ` · ${product.craft_hours} hrs on the loom` : ""}
           </p>
         )}
-        {!royal && <p className="micro-xs text-champagne/60">{product.fabric_type}</p>}
+        {!royal && <p className="micro-xs text-champagne/80">{product.fabric_type}</p>}
         <Link to="/saree/$slug" params={{ slug: product.slug }}>
           <h3
             className={
@@ -124,13 +124,13 @@ export function ProductCard({
                 {formatINR(product.price_inr)}
               </span>
               {discountPercent > 0 && product.original_price_inr && (
-                <span className="text-xs text-champagne/45 line-through decoration-amber/60">
+                <span className="text-xs text-champagne/80 line-through decoration-amber/80">
                   {formatINR(product.original_price_inr)}
                 </span>
               )}
             </div>
             {discountPercent > 0 && product.original_price_inr && (
-              <span className="text-[10px] font-medium tracking-wide text-amber">
+              <span className="text-xs font-medium tracking-wide text-amber">
                 Save {formatINR(product.original_price_inr - product.price_inr)} ({discountPercent}%
                 off)
               </span>

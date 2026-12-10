@@ -16,12 +16,12 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        pill: "rounded-full border border-champagne/50 bg-transparent text-champagne font-sans uppercase tracking-[0.2em] text-[10.5px] hover:bg-amber/25 hover:border-champagne/80 transition-all duration-500",
-        gold: "rounded-none bg-champagne text-espresso-deep font-sans uppercase tracking-[0.2em] text-[11px] hover:bg-ivory shadow-soft",
+        pill: "rounded-full border border-champagne/50 bg-transparent text-champagne font-sans uppercase tracking-[0.16em] text-xs hover:bg-amber/25 hover:border-champagne/80 transition-all duration-500",
+        gold: "rounded-none bg-champagne text-espresso-deep font-sans uppercase tracking-[0.16em] text-xs font-medium hover:bg-ivory shadow-soft",
         amber:
-          "rounded-none bg-amber text-ivory font-sans uppercase tracking-[0.2em] text-[11px] hover:bg-amber/85 glow-amber",
+          "rounded-none bg-amber text-espresso-deep font-sans uppercase tracking-[0.16em] text-xs font-semibold hover:bg-amber/90 glow-amber",
         hairline:
-          "rounded-none border border-hairline bg-transparent text-champagne font-sans uppercase tracking-[0.2em] text-[10.5px] hover:border-champagne/60 hover:bg-champagne/5",
+          "rounded-none border border-hairline bg-transparent text-champagne font-sans uppercase tracking-[0.16em] text-xs hover:border-champagne/60 hover:bg-champagne/5",
         icon: "rounded-full text-champagne hover:bg-champagne/10",
       },
       size: {

@@ -75,7 +75,7 @@ const METHODS: { id: PaymentMethod; label: string; note: string; icon: typeof Sm
 ];
 
 const field =
-  "h-11 rounded-none border-hairline bg-transparent text-champagne placeholder:text-champagne/40";
+  "h-11 rounded-none border-hairline bg-transparent text-champagne placeholder:text-champagne/70";
 
 function CheckoutPage() {
   const { user, ready } = useRequireAuth("/checkout");
@@ -236,7 +236,7 @@ function CheckoutPage() {
   if (!ready || isLoading) {
     return (
       <PageShell>
-        <p className="py-40 text-center font-display text-2xl text-champagne/60">
+        <p className="py-40 text-center font-display text-2xl text-champagne/80">
           Preparing your checkout…
         </p>
       </PageShell>
@@ -248,7 +248,7 @@ function CheckoutPage() {
       <PageShell>
         <div className="mx-auto max-w-xl px-5 py-32 text-center">
           <h1 className="display-title text-5xl text-champagne">Your bag is empty</h1>
-          <p className="mt-4 text-sm text-champagne/70">Add a saree to your bag to check out.</p>
+          <p className="mt-4 text-sm text-champagne/80">Add a saree to your bag to check out.</p>
           <Button variant="pill" size="pill" className="mt-8" asChild>
             <Link to="/everyday">Explore sarees →</Link>
           </Button>
@@ -266,7 +266,7 @@ function CheckoutPage() {
       >
         <div className="flex flex-col gap-12">
           <div>
-            <p className="micro-xs text-champagne/60">Secure checkout</p>
+            <p className="micro-xs text-champagne/80">Secure checkout</p>
             <h1 className="display-title mt-3 text-5xl text-champagne md:text-6xl">Checkout</h1>
           </div>
 
@@ -421,7 +421,7 @@ function CheckoutPage() {
                     <m.icon className="h-5 w-5 shrink-0 stroke-[1.25] text-champagne" />
                     <span className="flex flex-col">
                       <span className="text-sm text-champagne">{m.label}</span>
-                      <span className="text-xs text-champagne/55">
+                      <span className="text-xs text-champagne/80">
                         {m.id === "cod" && !cod ? "Not available for this order" : m.note}
                       </span>
                     </span>
@@ -446,7 +446,7 @@ function CheckoutPage() {
                   <span className="font-display text-base leading-tight text-champagne">
                     {product.title}
                   </span>
-                  <span className="text-xs text-champagne/55">Qty {line.quantity}</span>
+                  <span className="text-xs text-champagne/80">Qty {line.quantity}</span>
                   {product.stock_count < line.quantity && (
                     <span className="text-xs text-amber">Only {product.stock_count} left</span>
                   )}
@@ -460,14 +460,14 @@ function CheckoutPage() {
           {/* Atelier Privileges & Coupons */}
           <div className="mt-5 border-t border-hairline pt-4">
             {coupon ? (
-              <div className="flex items-center justify-between border border-amber/30 bg-amber/5 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between border border-amber/40 bg-espresso-deep/75 px-3 py-2 text-xs">
                 <span className="font-mono text-amber">
                   Code {coupon.code} applied ({coupon.percent_off}% off)
                 </span>
                 <button
                   type="button"
                   onClick={clearCoupon}
-                  className="text-[11px] text-champagne/60 underline hover:text-champagne"
+                  className="text-xs text-champagne/85 underline hover:text-champagne"
                 >
                   Remove
                 </button>
@@ -479,7 +479,7 @@ function CheckoutPage() {
                     value={checkoutCouponCode}
                     onChange={(e) => setCheckoutCouponCode(e.target.value)}
                     placeholder="Coupon code (e.g. WELCOME10)"
-                    className="h-9 rounded-none border-hairline bg-transparent text-xs uppercase tracking-wider text-champagne placeholder:normal-case placeholder:tracking-normal placeholder:text-champagne/40"
+                    className="h-9 rounded-none border-hairline bg-transparent text-xs uppercase tracking-wider text-champagne placeholder:normal-case placeholder:tracking-normal placeholder:text-champagne/65"
                   />
                   <Button
                     type="button"
@@ -499,7 +499,7 @@ function CheckoutPage() {
                       setCheckoutCouponCode("WELCOME10");
                       void applyCoupon("WELCOME10");
                     }}
-                    className="border border-amber/30 bg-amber/5 px-2 py-1 text-[11px] text-amber hover:border-amber transition-colors"
+                    className="border border-amber/40 bg-espresso-deep/75 px-2.5 py-1 text-xs text-amber hover:border-amber transition-colors"
                   >
                     WELCOME10 (10% Off)
                   </button>
@@ -510,7 +510,7 @@ function CheckoutPage() {
                         setCheckoutCouponCode("ROYAL15");
                         void applyCoupon("ROYAL15");
                       }}
-                      className="border border-amber/30 bg-amber/5 px-2 py-1 text-[11px] text-amber hover:border-amber transition-colors"
+                      className="border border-amber/40 bg-espresso-deep/75 px-2.5 py-1 text-xs text-amber hover:border-amber transition-colors"
                     >
                       ROYAL15 (15% Off)
                     </button>
@@ -521,7 +521,7 @@ function CheckoutPage() {
           </div>
 
           <dl className="mt-6 space-y-2 border-t border-hairline pt-4 text-sm">
-            <div className="flex justify-between text-champagne/75">
+            <div className="flex justify-between text-champagne/85">
               <dt>Subtotal</dt>
               <dd>{formatINR(breakdown.subtotal)}</dd>
             </div>
@@ -531,7 +531,7 @@ function CheckoutPage() {
                 <dd>−{formatINR(breakdown.discount)}</dd>
               </div>
             )}
-            <div className="flex justify-between text-champagne/75">
+            <div className="flex justify-between text-champagne/85">
               <dt>Shipping {addr.country === "IN" ? "(India)" : "(International)"}</dt>
               <dd>{breakdown.shipping === 0 ? "Complimentary" : formatINR(breakdown.shipping)}</dd>
             </div>
@@ -554,7 +554,7 @@ function CheckoutPage() {
                 ? "Place order"
                 : `Pay ${formatINR(breakdown.total)}`}
           </Button>
-          <p className="mt-3 text-center text-xs text-champagne/50">
+          <p className="mt-3 text-center text-xs text-champagne/80">
             Final prices and stock are confirmed securely when you place the order.
           </p>
         </aside>

@@ -92,7 +92,7 @@ function OrderPage() {
   if (!ready || isLoading) {
     return (
       <PageShell>
-        <p className="py-40 text-center font-display text-2xl text-champagne/60">
+        <p className="py-40 text-center font-display text-2xl text-champagne/80">
           Fetching your order…
         </p>
       </PageShell>
@@ -150,7 +150,7 @@ function OrderPage() {
               <h1 className="display-title text-4xl text-champagne">
                 Thank you, {order.customer_name.split(" ")[0]}
               </h1>
-              <p className="mt-2 text-sm text-champagne/75">
+              <p className="mt-2 text-sm text-champagne/85">
                 {order.payment_status === "paid"
                   ? "Your payment is confirmed and your saree is being prepared."
                   : order.payment_method === "cod"
@@ -221,11 +221,11 @@ function OrderPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="micro-xs text-champagne/60">Invoice</p>
+            <p className="micro-xs text-champagne/80">Invoice</p>
             <h2 className="mt-2 font-display text-3xl text-champagne">
               Order {order.order_number}
             </h2>
-            <p className="mt-1 text-sm text-champagne/60">
+            <p className="mt-1 text-sm text-champagne/80">
               {new Date(order.created_at).toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "long",
@@ -244,7 +244,7 @@ function OrderPage() {
                 variant="hairline"
                 size="xl"
                 onClick={() => setCancelOpen(true)}
-                className="border-hairline text-champagne/80 hover:text-amber hover:border-amber/40"
+                className="border-hairline text-champagne/85 hover:text-amber hover:border-amber/40"
               >
                 <XCircle className="h-4 w-4 text-amber" /> Cancel order
               </Button>
@@ -254,7 +254,7 @@ function OrderPage() {
                 variant="gold"
                 size="xl"
                 onClick={() => setReturnOpen(true)}
-                className="border-amber bg-amber text-espresso hover:bg-amber/90"
+                className="border-amber bg-amber text-espresso-deep hover:bg-amber/90"
               >
                 <RotateCcw className="h-4 w-4" /> Request Return (7-Day)
               </Button>
@@ -266,7 +266,7 @@ function OrderPage() {
         </div>
 
         <div className="mt-10 border border-hairline p-6 print:hidden">
-          <p className="micro-xs mb-5 text-champagne/60">
+          <p className="micro-xs mb-5 text-champagne/80">
             Delivery status · {ORDER_STATUS_LABEL[order.order_status]}
           </p>
           <OrderTracker status={order.order_status} />
@@ -312,16 +312,16 @@ function OrderPage() {
 
         <div className="mt-10 grid gap-8 sm:grid-cols-3">
           <div>
-            <p className="micro-xs text-champagne/60">Billed to</p>
+            <p className="micro-xs text-champagne/80">Billed to</p>
             <p className="mt-2 text-sm text-champagne">{order.customer_name}</p>
-            <p className="text-sm text-champagne/70">{order.customer_phone}</p>
+            <p className="text-sm text-champagne/80">{order.customer_phone}</p>
             {order.customer_email && (
-              <p className="text-sm text-champagne/70">{order.customer_email}</p>
+              <p className="text-sm text-champagne/80">{order.customer_email}</p>
             )}
           </div>
           <div>
-            <p className="micro-xs text-champagne/60">Ship to</p>
-            <address className="mt-2 text-sm not-italic text-champagne/80">
+            <p className="micro-xs text-champagne/80">Ship to</p>
+            <address className="mt-2 text-sm not-italic text-champagne/85">
               {addr.line1}
               {addr.line2 && (
                 <>
@@ -336,9 +336,9 @@ function OrderPage() {
             </address>
           </div>
           <div>
-            <p className="micro-xs text-champagne/60">Payment</p>
+            <p className="micro-xs text-champagne/80">Payment</p>
             <p className="mt-2 text-sm text-champagne">{PAYMENT_LABEL[order.payment_method]}</p>
-            <p className="text-sm text-champagne/70">
+            <p className="text-sm text-champagne/80">
               {PAYMENT_STATUS_LABEL[order.payment_status]}
             </p>
           </div>
@@ -346,7 +346,7 @@ function OrderPage() {
 
         <table className="mt-10 w-full text-sm">
           <thead>
-            <tr className="micro-xs border-b border-hairline text-left text-champagne/60">
+            <tr className="micro-xs border-b border-hairline text-left text-champagne/80">
               <th className="py-3 font-normal">Saree</th>
               <th className="py-3 text-right font-normal">Qty</th>
               <th className="py-3 text-right font-normal">Price</th>
@@ -376,7 +376,7 @@ function OrderPage() {
           </tbody>
         </table>
         <dl className="ml-auto mt-6 max-w-xs space-y-2 text-sm">
-          <div className="flex justify-between text-champagne/75">
+          <div className="flex justify-between text-champagne/85">
             <dt>Subtotal</dt>
             <dd>{formatINR(order.subtotal)}</dd>
           </div>
@@ -386,7 +386,7 @@ function OrderPage() {
               <dd>−{formatINR(order.discount)}</dd>
             </div>
           )}
-          <div className="flex justify-between text-champagne/75">
+          <div className="flex justify-between text-champagne/85">
             <dt>Shipping</dt>
             <dd>{order.shipping_fee === 0 ? "Complimentary" : formatINR(order.shipping_fee)}</dd>
           </div>
