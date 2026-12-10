@@ -41,7 +41,7 @@ export function ProductCard({
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
       className={
-        "group flex flex-col transition-shadow duration-500 " +
+        "group flex min-w-0 flex-col transition-shadow duration-500 " +
         (royal
           ? "border border-amber/40 bg-espresso-deep/60 hover:glow-amber"
           : "border border-hairline bg-mocha-light/20 hover:border-champagne/40")
@@ -58,7 +58,7 @@ export function ProductCard({
             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
           />
         </Link>
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap gap-1.5 p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap gap-1.5 p-3 pr-14">
           {hasSale && (
             <Badge
               variant="amber"
@@ -97,7 +97,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/70 px-3 py-2 text-champagne opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-champagne/40 bg-espresso-deep/80 px-3 py-2 text-champagne backdrop-blur transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
           >
             <Eye className="h-3.5 w-3.5" strokeWidth={1.25} />
             <span className="micro-xs">Quick view</span>
@@ -123,8 +123,8 @@ export function ProductCard({
           </h3>
         </Link>
         <RatingBadge rating={Number(product.avg_rating)} count={product.review_count} />
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          <div className="flex flex-col">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2.5 pt-3">
+          <div className="flex min-w-0 flex-col">
             <div className="flex items-baseline gap-2">
               <span className="font-display text-xl text-ivory">
                 {formatINR(product.price_inr)}
