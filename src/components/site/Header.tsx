@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
@@ -15,7 +15,7 @@ export const NAV_LINKS = [
   { to: "/heritage", label: "Heritage" },
 ] as const;
 
-const iconClass = "h-[18px] w-[18px] stroke-[1.25]";
+const iconClass = "h-[18px] w-[18px] stroke-[1.5]";
 
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const { count, setOpen } = useCart();
@@ -23,12 +23,33 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const { count: wishlistCount } = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isTransparentHero = overlay && !scrolled;
+  const darkRightIcons = isTransparentHero;
+
+  const rightActionColor = darkRightIcons ? "text-[#140E0B]" : "text-champagne";
+  const rightHoverBg = darkRightIcons ? "hover:bg-[#140E0B]/10" : "hover:bg-champagne/10";
+  const rightBadgeStyle = darkRightIcons
+    ? "bg-[#140E0B] text-[#F4E6CC]"
+    : "bg-amber text-espresso-deep";
 
   return (
     <header
       className={
-        (overlay ? "absolute inset-x-0 top-0 " : "relative surface-espresso ") +
-        "z-40 border-b border-hairline"
+        (overlay
+          ? scrolled
+            ? "fixed inset-x-0 top-0 surface-espresso shadow-soft border-b border-hairline "
+            : "absolute inset-x-0 top-0 "
+          : "sticky top-0 surface-espresso border-b border-hairline ") +
+        "z-40 transition-colors duration-300"
       }
     >
       <div className="border-b border-champagne/15 bg-[#140E0B]/95 py-1.5 px-4 text-center text-[11px] tracking-widest text-champagne/85">
@@ -45,13 +66,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               className="h-11 sm:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
             />
           </Link>
-          <ul className="hidden items-center gap-8 md:flex">
+          <ul className="hidden items-center gap-5 md:flex lg:gap-8">
             {NAV_LINKS.map((l) => (
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className="micro text-champagne/75 transition-colors hover:text-champagne"
-                  activeProps={{ className: "micro text-champagne" }}
+                  className="micro whitespace-nowrap text-champagne/80 transition-colors hover:text-champagne"
+                  activeProps={{ className: "micro whitespace-nowrap text-champagne" }}
                   activeOptions={{ exact: true }}
                 >
                   {l.label}
@@ -61,11 +82,11 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1 text-champagne">
+        <div className={`flex items-center gap-1 ${rightActionColor}`}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="rounded-full p-2.5 transition-colors hover:bg-champagne/10"
+            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
             aria-label="Search sarees"
           >
             <Search className={iconClass} />
@@ -73,19 +94,21 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <Link
             to="/account"
             search={{ tab: "wishlist" }}
-            className="relative rounded-full p-2.5 transition-colors hover:bg-champagne/10"
+            className={`relative rounded-full p-2.5 transition-colors ${rightHoverBg}`}
             aria-label={`Saved Wardrobe, ${wishlistCount} sarees`}
           >
             <Heart className={iconClass} />
             {wishlistCount > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[9px] font-medium text-ivory">
+              <span
+                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-medium ${rightBadgeStyle}`}
+              >
                 {wishlistCount}
               </span>
             )}
           </Link>
           <Link
             to={user ? "/account" : "/auth"}
-            className="rounded-full p-2.5 transition-colors hover:bg-champagne/10"
+            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
             aria-label={user ? "My account" : "Sign in"}
           >
             <User className={iconClass} />
@@ -93,12 +116,14 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="relative rounded-full p-2.5 transition-colors hover:bg-champagne/10"
+            className={`relative rounded-full p-2.5 transition-colors ${rightHoverBg}`}
             aria-label={`Shopping bag, ${count} items`}
           >
             <ShoppingBag className={iconClass} />
             {count > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[9px] font-medium text-ivory">
+              <span
+                className={`absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-medium ${rightBadgeStyle}`}
+              >
                 {count}
               </span>
             )}
@@ -106,7 +131,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="rounded-full p-2.5 transition-colors hover:bg-champagne/10"
+            className={`rounded-full p-2.5 transition-colors ${rightHoverBg}`}
             aria-label="Open menu"
           >
             <Menu className={iconClass} />

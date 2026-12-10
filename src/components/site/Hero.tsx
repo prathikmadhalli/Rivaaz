@@ -8,24 +8,24 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   return (
-    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-mocha">
+    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-espresso-deep">
       <img
         src={heroImg}
         alt="Sculptural idol in a pleated origami gold silk saree, lit by amber light"
         width={1666}
         height={944}
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
+        className="hero-idol-img absolute inset-x-0 top-[96px] h-[calc(100%-96px)] w-full object-cover object-[66%_top] lg:inset-0 lg:h-full lg:object-center"
       />
       <div className="absolute inset-0 bg-fade-left" />
       <div className="light-rays pointer-events-none absolute inset-0" />
-      <div className="bg-rays pointer-events-none absolute inset-0 mix-blend-screen" />
+      <div className="hero-top-rays pointer-events-none absolute inset-0 lg:bg-rays lg:mix-blend-screen" />
       <div className="bg-fade-bottom pointer-events-none absolute inset-0" />
 
       <Header overlay />
 
-      <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-5 md:px-10">
-        <div className="flex flex-col pt-10">
+      <div className="relative mx-auto flex h-full max-w-[1440px] items-start px-5 pt-28 lg:items-center lg:px-10 lg:pt-0">
+        <div className="flex flex-col lg:pt-10">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

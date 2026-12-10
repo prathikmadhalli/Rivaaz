@@ -213,6 +213,21 @@
 @utility bg-rays {
   background-image: var(--gradient-rays);
 }
+@utility hero-idol-img {
+  mask-image: linear-gradient(to bottom, transparent 0px, black 26px, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 26px, black 100%);
+}
+@media (min-width: 1024px) {
+  .hero-idol-img {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+@utility hero-top-rays {
+  background-image:
+    radial-gradient(76% 30% at 86% 6%, oklch(0.84 0.1 78 / 0.92) 0%, oklch(0.68 0.12 62 / 0.56) 46%, transparent 78%),
+    var(--gradient-rays);
+}
 @utility bg-fade-left {
   background-image: var(--gradient-fade-left);
 }
