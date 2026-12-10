@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { matchesColor, COLOR_OPTIONS, fabricGroup } from "@/components/site/Collection";
+import {
+  matchesColor,
+  COLOR_OPTIONS,
+  fabricGroup,
+  sareeTypeGroup,
+  fabricMaterialGroup,
+} from "@/components/site/Collection";
 import { resolvePincodeRegion } from "@/components/site/PincodeEstimator";
 import type { Product } from "@/lib/types";
 
@@ -34,6 +40,34 @@ describe("Collection Color & Fabric Filtering", () => {
 
   it("identifies fabric group correctly", () => {
     expect(fabricGroup(sampleProduct)).toBe("Banarasi");
+    expect(sareeTypeGroup(sampleProduct)).toBe("Banarasi");
+    expect(fabricMaterialGroup(sampleProduct)).toBe("Katan Silk");
+  });
+
+  it("classifies Mysore Silk for both everyday crepe and royal mulberry silk sarees", () => {
+    const everydayMysore: Product = {
+      ...sampleProduct,
+      id: "m1",
+      category: "normal",
+      title: "Mysore Crepe Silk Ivory",
+      fabric_type: "100% Pure Crepe Mysore Silk",
+      weave_technique: "Handloom Mysore Silk Weave",
+      weave_origin: "Mysuru, Karnataka (GI Tag)",
+    };
+    const royalMysore: Product = {
+      ...sampleProduct,
+      id: "m2",
+      category: "premium",
+      title: "Mysore Royal Kasuti Silk",
+      fabric_type: "100% Pure Mulberry Mysore Silk with Gold Zari",
+      weave_technique: "Handloom Royal Mysore Silk",
+      weave_origin: "Mysuru, Karnataka (GI Tag)",
+    };
+
+    expect(sareeTypeGroup(everydayMysore)).toBe("Mysore Silk");
+    expect(fabricMaterialGroup(everydayMysore)).toBe("Crepe Silk");
+    expect(sareeTypeGroup(royalMysore)).toBe("Mysore Silk");
+    expect(fabricMaterialGroup(royalMysore)).toBe("Mulberry Silk");
   });
 
   it("matches color filter by keywords in title and description", () => {

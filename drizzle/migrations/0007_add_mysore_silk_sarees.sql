@@ -1,0 +1,67 @@
+-- ===== 0007: Add Everyday and Royal Mysore Silk Sarees =====
+
+insert into public.products (
+  title,
+  slug,
+  description,
+  category,
+  fabric_type,
+  weave_technique,
+  weave_origin,
+  dimensions,
+  blouse_details,
+  weight_feel,
+  care_instructions,
+  price_inr,
+  stock_count,
+  cod_available,
+  images,
+  zari_detail_image,
+  craft_hours,
+  silk_mark,
+  is_featured
+)
+values
+(
+  'Mysore Crepe Silk Ivory',
+  'mysore-crepe-ivory',
+  'Lustrous light crepe Mysore silk in warm ivory with a delicate gold kasuti border — fluid, crease-resistant and effortless from morning ceremonies to dinner.',
+  'normal',
+  '100% Pure Crepe Mysore Silk',
+  'Handloom Mysore Silk Weave',
+  'Mysuru, Karnataka (GI Tag)',
+  '5.5 m length x 1.15 m width',
+  'Included, unstitched, 0.8 m, antique zari border',
+  'Smooth, fluid crepe drape',
+  '{"wash":"Dry clean recommended to preserve silk sheen","iron":"Low heat on reverse with butter paper","storage":"Fold in soft muslin away from moisture"}',
+  4650,
+  10,
+  true,
+  array['/images/sarees/mysore-silk-everyday.jpg','/images/sarees/zari-macro-gold.jpg'],
+  '/images/sarees/zari-macro-gold.jpg',
+  32,
+  true,
+  true
+),
+(
+  'Mysore Royal Kasuti Silk',
+  'mysore-royal-kasuti-silk',
+  'Heirloom deep maroon-wine Royal Mysore Silk woven with pure mulberry silk warp and burnished real gold zari borders in classic Mysuru palace motifs.',
+  'premium',
+  '100% Pure Mulberry Mysore Silk with Gold Zari',
+  'Handloom Royal Mysore Silk',
+  'Mysuru, Karnataka (GI Tag)',
+  '5.5 m length x 1.2 m width',
+  'Included, unstitched, 0.9 m, antique gold zari sleeve border',
+  'Rich, sculpted heirloom drape',
+  '{"wash":"Specialist dry clean only","iron":"Low heat with muslin barrier; avoid direct contact with zari","storage":"Wrap in pure muslin and refold every 3 months"}',
+  38500,
+  4,
+  false,
+  array['/images/sarees/mysore-silk-royal.jpg','/images/sarees/zari-macro-gold.jpg'],
+  '/images/sarees/zari-macro-gold.jpg',
+  180,
+  true,
+  true
+)
+on conflict (slug) do nothing;

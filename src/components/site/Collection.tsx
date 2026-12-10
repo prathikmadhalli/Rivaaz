@@ -6,6 +6,44 @@ import type { Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
 import { QuickViewDialog } from "./QuickViewDialog";
 
+/** Returns a canonical weave/tradition type (e.g. Mysore Silk, Kanjeevaram, Chanderi). */
+export function sareeTypeGroup(p: Product): string {
+  const f = `${p.title} ${p.weave_technique} ${p.fabric_type} ${p.weave_origin}`.toLowerCase();
+  if (f.includes("mysore")) return "Mysore Silk";
+  if (f.includes("tissue") && (f.includes("kanjeevaram") || f.includes("kanchipuram"))) {
+    return "Tissue Kanjeevaram";
+  }
+  const map: [string, string][] = [
+    ["kanjeevaram", "Kanjeevaram"],
+    ["kanchipuram", "Kanjeevaram"],
+    ["banarasi", "Banarasi"],
+    ["paithani", "Paithani"],
+    ["zardozi", "Bridal Zardozi"],
+    ["chanderi", "Chanderi"],
+    ["mulmul", "Mulmul"],
+    ["linen", "Linen"],
+    ["georgette", "Georgette"],
+    ["chiffon", "Chiffon"],
+  ];
+  return map.find(([k]) => f.includes(k))?.[1] ?? (p.weave_technique || "Handloom");
+}
+
+/** Returns the base fabric material for secondary material filtering. */
+export function fabricMaterialGroup(p: Product): string {
+  const f = p.fabric_type.toLowerCase();
+  if (f.includes("cotton-silk") || f.includes("cotton silk")) return "Cotton-Silk";
+  if (f.includes("crepe")) return "Crepe Silk";
+  if (f.includes("mulberry")) return "Mulberry Silk";
+  if (f.includes("katan")) return "Katan Silk";
+  if (f.includes("tissue")) return "Silk Tissue";
+  if (f.includes("linen")) return "Pure Linen";
+  if (f.includes("georgette")) return "Pure Georgette";
+  if (f.includes("chiffon")) return "Pure Chiffon";
+  if (f.includes("cotton")) return "Handloom Cotton";
+  if (f.includes("silk")) return "Pure Silk";
+  return p.fabric_type;
+}
+
 /** Groups a product's fabric into a short filter label. */
 export function fabricGroup(p: Product): string {
   const f = `${p.fabric_type} ${p.weave_technique}`.toLowerCase();
@@ -15,6 +53,7 @@ export function fabricGroup(p: Product): string {
     ["linen", "Linen"],
     ["georgette", "Georgette"],
     ["chiffon", "Chiffon"],
+    ["mysore", "Mysore Silk"],
     ["kanjeevaram", "Kanjeevaram"],
     ["banarasi", "Banarasi"],
     ["paithani", "Paithani"],
@@ -79,6 +118,7 @@ export function Collection({
   variant: "everyday" | "royal";
 }) {
   const [quick, setQuick] = useState<Product | null>(null);
+  const [sareeType, setSareeType] = useState<string>("All");
   const [fabric, setFabric] = useState<string>("All");
   const [selectedColor, setSelectedColor] = useState<string>("All");
   const [sortBy, setSortBy] = useState<SortOption>("curated");
@@ -87,21 +127,23 @@ export function Collection({
 
   const maxPrice = useMemo(() => Math.max(1000, ...products.map((p) => p.price_inr)), [products]);
   const [range, setRange] = useState<[number, number]>([0, maxPrice]);
-  const fabrics = useMemo(() => ["All", ...new Set(products.map(fabricGroup))], [products]);
+  const sareeTypes = useMemo(() => ["All", ...new Set(products.map(sareeTypeGroup))], [products]);
+  const fabrics = useMemo(() => ["All", ...new Set(products.map(fabricMaterialGroup))], [products]);
 
   const upper = Math.min(range[1], maxPrice);
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
-      const matchFabric = fabric === "All" || fabricGroup(p) === fabric;
+      const matchType = sareeType === "All" || sareeTypeGroup(p) === sareeType;
+      const matchFabric = fabric === "All" || fabricMaterialGroup(p) === fabric;
       const matchPrice = p.price_inr >= range[0] && p.price_inr <= upper;
       const matchClr = matchesColor(p, selectedColor);
       const matchSale =
         !onlySale ||
         Boolean((p.original_price_inr && p.original_price_inr > p.price_inr) || p.is_on_sale);
-      return matchFabric && matchPrice && matchClr && matchSale;
+      return matchType && matchFabric && matchPrice && matchClr && matchSale;
     });
-  }, [products, fabric, range, upper, selectedColor, onlySale]);
+  }, [products, sareeType, fabric, range, upper, selectedColor, onlySale]);
 
   const sorted = useMemo(() => {
     const list = [...filtered];
@@ -123,9 +165,15 @@ export function Collection({
 
   const step = variant === "royal" ? 1000 : 100;
   const hasActiveFilters =
-    fabric !== "All" || selectedColor !== "All" || range[0] > 0 || upper < maxPrice || onlySale;
+    sareeType !== "All" ||
+    fabric !== "All" ||
+    selectedColor !== "All" ||
+    range[0] > 0 ||
+    upper < maxPrice ||
+    onlySale;
 
   function handleResetFilters() {
+    setSareeType("All");
     setFabric("All");
     setSelectedColor("All");
     setRange([0, maxPrice]);
@@ -217,12 +265,37 @@ export function Collection({
           className={
             "overflow-hidden transition-all duration-300 " +
             (showFilters
-              ? "max-h-[600px] pt-6 opacity-100"
+              ? "max-h-[1200px] pt-6 opacity-100"
               : "max-h-0 opacity-0 pointer-events-none")
           }
         >
-          <div className="grid gap-6 border-t border-hairline/60 pt-5 md:grid-cols-3">
-            {/* Fabric Filter */}
+          <div className="grid gap-6 border-t border-hairline/60 pt-5 md:grid-cols-2 xl:grid-cols-4">
+            {/* Saree Type Filter */}
+            <div>
+              <p className="micro-xs mb-3 text-champagne/85">Type of Saree</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by saree type">
+                {sareeTypes.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSareeType(t)}
+                    aria-pressed={sareeType === t}
+                    className={
+                      "micro-xs min-h-11 rounded-full border px-3.5 py-2 transition-colors " +
+                      (sareeType === t
+                        ? variant === "royal"
+                          ? "border-amber bg-espresso-deep/85 text-ivory font-medium"
+                          : "border-champagne/70 bg-champagne/15 text-champagne font-medium"
+                        : "border-hairline text-champagne/85 hover:border-champagne/60")
+                    }
+                  >
+                    {t === "All" ? "All Types" : t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Fabric Material Filter */}
             <div>
               <p className="micro-xs mb-3 text-champagne/85">Handloom Fabric</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by fabric">

@@ -32,7 +32,7 @@ function RoyalPage() {
           royal
           eyebrow="Premium luxury sarees"
           title="Royal Couture"
-          description="Each piece carries its weaving cluster, GI region and the hours it spent on the loom. Limited, numbered, and made to be handed down."
+          description="Kanjeevaram, Banarasi, Paithani, Mysore silk, bridal zardozi and much more — each piece carries its weaving cluster, GI region and loom hours."
         />
         <Collection products={data} variant="royal" />
       </div>

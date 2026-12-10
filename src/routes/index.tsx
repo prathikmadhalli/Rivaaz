@@ -50,7 +50,7 @@ function Index() {
             <SectionHeading
               eyebrow="Section I · Everyday sarees"
               title="Everyday Grace"
-              description="Breathable mulmul, Chanderi, linen, georgette and chiffon — easy drapes for work, travel and festive afternoons. Every piece comes with its blouse fabric."
+              description="Breathable mulmul, Chanderi, linen, georgette, chiffon and much more — easy drapes for work, travel and festive afternoons. Every piece comes with its blouse fabric."
             />
             <Collection products={everyday} variant="everyday" />
             <div className="mt-12 flex justify-center">
@@ -67,7 +67,7 @@ function Index() {
               royal
               eyebrow="Section II · Premium couture"
               title="Royal Couture"
-              description="Pure Kanjeevaram, handwoven Banarasi, Paithani and bridal zardozi. Silk Mark certified, with the weaving cluster and loom hours for every piece."
+              description="Pure Kanjeevaram, handwoven Banarasi, Paithani, bridal zardozi and much more. Silk Mark certified, with the weaving cluster and loom hours for every piece."
             />
             <Collection products={royal} variant="royal" />
             <div className="mt-12 flex justify-center">

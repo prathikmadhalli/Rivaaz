@@ -31,7 +31,7 @@ function EverydayPage() {
         <SectionHeading
           eyebrow="Everyday sarees"
           title="Everyday Grace"
-          description="Light, breathable drapes chosen for long days and easy evenings. Filter by fabric or budget."
+          description="Light, breathable drapes — mulmul, Chanderi, linen, Mysore silk and much more for long days and easy evenings. Filter by saree type, fabric or budget."
         />
         <Collection products={data} variant="everyday" />
       </div>
