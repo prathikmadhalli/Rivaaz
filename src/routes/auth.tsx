@@ -505,7 +505,7 @@ function AuthPage() {
             <div className="mt-8 flex justify-center">
               <button
                 type="button"
-                className="micro-xs text-champagne/85 underline-offset-4 hover:underline"
+                className="micro-xs inline-flex min-h-11 items-center px-3 text-champagne/85 underline-offset-4 hover:underline"
                 onClick={() => {
                   setMode(mode === "in" ? "up" : "in");
                   setEmailConfirmationPending(false);

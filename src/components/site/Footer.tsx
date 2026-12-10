@@ -41,7 +41,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-hairline">
-        <p className="micro-xs mx-auto max-w-[1440px] px-5 py-5 text-champagne/80 md:px-10">
+        <p className="micro-xs mx-auto max-w-[1440px] px-5 pb-20 pt-5 text-champagne/80 md:px-10 md:py-5">
           © {new Date().getFullYear()} Rivaaz (रिवाज़) · Woven in India · All rights reserved
         </p>
       </div>

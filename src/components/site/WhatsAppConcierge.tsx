@@ -1,22 +1,25 @@
+import { useRouterState } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function WhatsAppConcierge() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [currentUrl, setCurrentUrl] = useState("");
   const [productTitle, setProductTitle] = useState("");
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setCurrentUrl(window.location.href);
-      // Try to read document title or h1 on product page
+    if (typeof window === "undefined") return;
+    setCurrentUrl(window.location.href);
+    const id = window.requestAnimationFrame(() => {
       const h1 = document.querySelector("h1");
-      if (h1 && window.location.pathname.startsWith("/saree/")) {
-        setProductTitle(h1.textContent || "");
+      if (h1 && pathname.startsWith("/saree/")) {
+        setProductTitle(h1.textContent?.trim() || "");
       } else {
         setProductTitle("");
       }
-    }
-  }, []);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [pathname]);
 
   // Use configured phone number or default atelier concierge hotline
   const rawNumber =
@@ -35,20 +38,20 @@ export function WhatsAppConcierge() {
   const whatsappUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
 
   return (
-    <aside aria-label="Atelier Concierge" className="fixed bottom-6 right-6 z-40 print:hidden">
+    <aside aria-label="Atelier Concierge" className="fixed bottom-4 right-4 z-30 md:bottom-6 md:right-6 print:hidden">
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Atelier Stylist WhatsApp Concierge"
-        className="group flex items-center gap-2.5 rounded-full border border-champagne/40 bg-espresso/95 px-4 py-3 text-champagne shadow-[0_8px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(244,217,160,0.15)] backdrop-blur-md transition-all duration-300 hover:border-amber hover:bg-espresso hover:shadow-[0_8px_30px_rgba(200,121,44,0.3)] hover:scale-[1.02]"
+        className="group flex h-12 w-12 items-center justify-center rounded-full border border-champagne/40 bg-espresso/95 text-champagne shadow-[0_8px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(244,217,160,0.15)] backdrop-blur-md transition-all duration-300 hover:border-amber hover:bg-espresso hover:shadow-[0_8px_30px_rgba(200,121,44,0.3)] hover:scale-[1.02] md:h-auto md:w-auto md:gap-2.5 md:px-4 md:py-3"
       >
-        <span className="relative flex h-3 w-3">
+        <span className="relative flex h-2.5 w-2.5 shrink-0 md:h-3 md:w-3">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" />
-          <span className="relative inline-flex h-3 w-3 rounded-full bg-amber" />
+          <span className="relative inline-flex h-full w-full rounded-full bg-amber" />
         </span>
-        <MessageCircle className="h-4 w-4 text-amber transition-transform group-hover:rotate-12" />
-        <div className="flex flex-col text-left">
+        <MessageCircle className="h-4 w-4 shrink-0 text-amber transition-transform group-hover:rotate-12" />
+        <div className="sr-only md:not-sr-only md:flex md:flex-col md:text-left">
           <span className="font-sans text-xs uppercase tracking-widest text-champagne/80 group-hover:text-champagne">
             Atelier Stylist
           </span>

@@ -17,28 +17,33 @@ import { CartProvider } from "@/lib/cart";
 import { CouponProvider } from "@/lib/coupon";
 import { WishlistProvider } from "@/lib/wishlist";
 import { CartDrawer } from "@/components/site/CartDrawer";
+import { Footer } from "@/components/site/Footer";
+import { PageShell } from "@/components/site/PageShell";
 import { WhatsAppConcierge } from "@/components/site/WhatsAppConcierge";
+import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
+import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="font-display text-8xl text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <PageShell>
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-5 py-24 text-center">
+        <p className="micro-xs text-amber">Atelier archive</p>
+        <h1 className="display-title mt-3 text-7xl text-champagne md:text-8xl">404</h1>
+        <h2 className="mt-4 font-display text-3xl text-champagne">Page not found</h2>
+        <p className="mt-3 text-sm leading-relaxed text-champagne/80">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button variant="gold" size="xl" asChild>
+            <Link to="/">Go home</Link>
+          </Button>
+          <Button variant="hairline" size="xl" asChild>
+            <Link to="/everyday">Explore sarees →</Link>
+          </Button>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
 
@@ -50,32 +55,45 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-champagne">
+      <header className="surface-espresso border-b border-hairline">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
+          <a href="/" className="flex min-h-11 items-center" aria-label="Rivaaz home">
+            <img
+              src={rivaazLogo}
+              alt="रिवाज़"
+              className="h-11 w-auto object-contain drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
+            />
+          </a>
+        </div>
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex flex-1 max-w-xl flex-col items-center justify-center px-5 py-24 text-center focus:outline-none"
+      >
+        <h1 className="font-display text-4xl text-champagne">This page didn't load</h1>
+        <p className="mt-3 text-sm leading-relaxed text-champagne/80">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button
+            type="button"
+            variant="gold"
+            size="xl"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/30"
-          >
-            Go home
-          </a>
+          </Button>
+          <Button variant="hairline" size="xl" asChild>
+            <a href="/">Go home</a>
+          </Button>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }

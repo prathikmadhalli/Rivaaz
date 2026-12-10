@@ -266,6 +266,12 @@ function CheckoutPage() {
       >
         <div className="flex flex-col gap-12">
           <div>
+            <Link
+              to="/everyday"
+              className="micro-xs mb-4 inline-flex min-h-11 items-center text-champagne/85 hover:text-champagne"
+            >
+              ← Continue shopping
+            </Link>
             <p className="micro-xs text-champagne/80">Secure checkout</p>
             <h1 className="display-title mt-3 text-5xl text-champagne md:text-6xl">Checkout</h1>
           </div>
@@ -288,6 +294,8 @@ function CheckoutPage() {
               />
               <Input
                 className={field}
+                type="tel"
+                inputMode="tel"
                 placeholder="Phone (e.g. +91 98765 43210)"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

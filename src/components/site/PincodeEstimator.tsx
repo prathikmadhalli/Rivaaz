@@ -347,19 +347,21 @@ export function PincodeEstimator({
             <MapPin className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-champagne/75" />
             <input
               type="text"
+              inputMode="numeric"
               maxLength={6}
               value={pincode}
               onChange={(e) => {
                 setPincode(e.target.value.replace(/\D/g, ""));
                 setError("");
               }}
-              placeholder="Enter 6-digit Delivery PIN (e.g. 560001)"
-              className="w-full border border-champagne/30 bg-espresso/60 py-2 pl-9 pr-3 text-xs tracking-wider text-champagne placeholder:text-champagne/70 focus:border-amber focus:outline-none"
+              aria-label="6-digit delivery PIN code"
+              placeholder="6-digit PIN (e.g. 560001)"
+              className="min-h-11 w-full border border-champagne/30 bg-espresso/60 py-2 pl-9 pr-3 text-xs tracking-wider text-champagne placeholder:text-champagne/70 focus:border-amber focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="border border-amber/60 bg-espresso-deep/80 px-4 py-2 font-sans text-xs uppercase tracking-wider text-amber transition-colors hover:bg-amber hover:text-espresso-deep"
+            className="min-h-11 border border-amber/60 bg-espresso-deep/80 px-4 py-2 font-sans text-xs uppercase tracking-wider text-amber transition-colors hover:bg-amber hover:text-espresso-deep"
           >
             Check
           </button>

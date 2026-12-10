@@ -180,8 +180,7 @@ function ProductPage() {
               </div>
               {discountPercent > 0 && product.original_price_inr && (
                 <p className="text-xs font-medium text-amber">
-                  {product.sale_tag ? `${product.sale_tag} · ` : ""}
-                  Festive Privilege: You save{" "}
+                  {product.sale_tag || "Festive Privilege"}: You save{" "}
                   {formatINR(product.original_price_inr - product.price_inr)}
                 </p>
               )}
