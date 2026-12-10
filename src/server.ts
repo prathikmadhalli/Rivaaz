@@ -75,7 +75,7 @@ function applySecurityHeaders(response: Response): Response {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;",
       "font-src 'self' https://fonts.gstatic.com data:;",
       "img-src 'self' data: blob: https:;",
-      `connect-src 'self' https://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com ws: wss:${extraConnect};`,
+      `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com ws: wss:${extraConnect};`,
       "worker-src 'self' blob:;",
       "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;",
     ].join(" ");
