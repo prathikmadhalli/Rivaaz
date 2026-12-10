@@ -26,7 +26,7 @@ export function SectionHeading({
   royal?: boolean;
 }) {
   return (
-    <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12 lg:gap-16">
       <div>
         <p className={"micro-xs " + (royal ? "text-amber" : "text-champagne/80")}>{eyebrow}</p>
         <h2 className="display-title mt-3 text-5xl text-champagne md:text-7xl">{title}</h2>

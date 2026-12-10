@@ -15,8 +15,6 @@ export const NAV_LINKS = [
   { to: "/heritage", label: "Heritage" },
 ] as const;
 
-const iconClass = "h-[18px] w-[18px] stroke-[1.5]";
-
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const { count, setOpen } = useCart();
   const { user } = useAuth();
@@ -35,10 +33,14 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const isTransparentHero = overlay && !scrolled;
   const darkRightIcons = isTransparentHero;
 
-  const rightActionColor = darkRightIcons ? "text-[#140E0B]" : "text-champagne";
-  const rightHoverBg = darkRightIcons ? "hover:bg-[#140E0B]/10" : "hover:bg-champagne/10";
+  const iconClass = darkRightIcons
+    ? "h-[18px] w-[18px] stroke-[2] lg:stroke-[1.75]"
+    : "h-[18px] w-[18px] stroke-[1.5]";
+
+  const rightActionColor = darkRightIcons ? "text-[#5B4632]" : "text-champagne";
+  const rightHoverBg = darkRightIcons ? "hover:bg-[#5B4632]/15" : "hover:bg-champagne/10";
   const rightBadgeStyle = darkRightIcons
-    ? "bg-[#140E0B] text-[#F4E6CC]"
+    ? "bg-[#5B4632] text-ivory"
     : "bg-amber text-espresso-deep";
 
   return (
@@ -57,8 +59,8 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         <span className="font-mono font-semibold text-amber">WELCOME10</span> for 10% off your
         maiden heirloom &middot; Complimentary Insured Transit
       </div>
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 md:px-6 lg:px-10">
-        <nav className="flex items-center gap-4 lg:gap-7" aria-label="Main">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-6 md:px-6 lg:px-10">
+        <nav className="flex items-center gap-4 md:gap-5 lg:gap-7" aria-label="Main">
           <Link
             to="/"
             className="flex min-h-11 items-center text-champagne"
@@ -67,18 +69,18 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <img
               src={rivaazLogo}
               alt="रिवाज़"
-              className="h-11 sm:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
+              className="h-10 sm:h-11 md:h-10 lg:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
             />
           </Link>
-          <ul className="hidden items-center gap-3.5 md:flex lg:gap-8">
+          <ul className="hidden items-center gap-4 md:flex lg:gap-7 xl:gap-8">
             {NAV_LINKS.map((l) => (
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className="micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.11em] text-champagne/80 transition-colors hover:text-champagne lg:tracking-[0.15em]"
+                  className="micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.09em] text-champagne/85 transition-colors hover:text-champagne lg:tracking-[0.14em]"
                   activeProps={{
                     className:
-                      "micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.11em] text-champagne underline decoration-amber decoration-2 underline-offset-8 lg:tracking-[0.15em]",
+                      "micro inline-flex min-h-11 items-center whitespace-nowrap tracking-[0.09em] text-champagne underline decoration-amber decoration-2 underline-offset-8 lg:tracking-[0.14em]",
                   }}
                   activeOptions={{ exact: true }}
                 >

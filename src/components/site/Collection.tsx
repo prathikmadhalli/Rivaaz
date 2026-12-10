@@ -324,10 +324,10 @@ export function Collection({
       ) : (
         <div
           className={
-            "grid gap-5 md:gap-7 " +
+            "grid gap-6 md:gap-7 " +
             (variant === "royal"
               ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4")
+              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")
           }
         >
           {sorted.map((p, i) => (

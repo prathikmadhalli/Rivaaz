@@ -5,31 +5,31 @@ import { Header } from "./Header";
 
 export function Hero({ showHeader = true }: { showHeader?: boolean }) {
   return (
-    <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-espresso-deep">
+    <section className="relative h-[100svh] min-h-[680px] w-full overflow-hidden bg-espresso-deep">
       <img
         src={heroImg}
         alt="Sculptural idol in a pleated origami gold silk saree, lit by amber light"
         width={1666}
         height={944}
         fetchPriority="high"
-        className="hero-idol-img absolute inset-x-0 top-[96px] h-[calc(100%-96px)] w-full object-cover object-[66%_top] lg:inset-0 lg:h-full lg:object-center"
+        className="hero-idol-img absolute inset-x-0 top-[96px] h-[calc(100%-96px)] w-full object-cover object-[66%_top] lg:top-[32px] lg:h-[calc(100%-32px)] lg:object-center"
       />
-      <div className="absolute inset-0 bg-fade-left" />
+      <div className="bg-fade-left pointer-events-none absolute inset-0" />
       <div className="light-rays pointer-events-none absolute inset-0" />
       <div className="hero-top-rays pointer-events-none absolute inset-0 lg:bg-rays lg:mix-blend-screen" />
       <div className="bg-fade-bottom pointer-events-none absolute inset-0" />
 
       {showHeader && <Header overlay />}
 
-      <div className="relative mx-auto flex h-full max-w-[1440px] items-start px-5 pt-28 lg:items-center lg:px-10 lg:pt-0">
-        <div className="flex flex-col lg:pt-10">
+      <div className="relative mx-auto flex h-full max-w-[1440px] items-start px-6 pt-36 pb-10 sm:px-8 lg:items-center lg:px-10 lg:pt-24 lg:pb-12 xl:pt-20">
+        <div className="flex flex-col lg:pt-4">
           <p className="micro-xs flex flex-col text-champagne">
             <span>A</span>
             <span>Timeless</span>
             <span>Drape</span>
           </p>
 
-          <div className="mt-6 flex flex-col items-start">
+          <div className="mt-5 flex flex-col items-start xl:mt-6">
             <h1 className="sr-only">रिवाज़ · Rivaaz</h1>
             <img
               src={rivaazLogo}
@@ -37,11 +37,11 @@ export function Hero({ showHeader = true }: { showHeader?: boolean }) {
               width={480}
               height={320}
               fetchPriority="high"
-              className="h-44 sm:h-60 lg:h-72 w-auto object-contain drop-shadow-[0_8px_40px_rgba(244,217,160,0.35)]"
+              className="h-40 sm:h-48 lg:h-56 xl:h-64 2xl:h-72 w-auto object-contain drop-shadow-[0_8px_40px_rgba(244,217,160,0.35)]"
             />
           </div>
 
-          <p className="micro mt-6 flex flex-col text-champagne/85">
+          <p className="micro mt-5 flex flex-col text-champagne/85 xl:mt-6">
             <span>Crafted</span>
             <span>For every</span>
             <span>Occasion</span>
@@ -49,7 +49,7 @@ export function Hero({ showHeader = true }: { showHeader?: boolean }) {
 
           <a
             href="#collections"
-            className="micro mt-10 inline-flex min-h-11 w-fit items-center gap-10 rounded-full border border-champagne/50 py-3 pl-6 pr-5 text-champagne transition-all duration-500 hover:border-champagne/80 hover:bg-amber/25"
+            className="micro mt-7 inline-flex min-h-11 w-fit items-center gap-8 rounded-full border border-champagne/50 py-3 pl-6 pr-5 text-champagne transition-all duration-500 hover:border-champagne/80 hover:bg-amber/25 xl:mt-10 xl:gap-10"
           >
             Explore
             <ArrowRight className="h-4 w-4 stroke-[1.25]" />
@@ -58,9 +58,9 @@ export function Hero({ showHeader = true }: { showHeader?: boolean }) {
       </div>
 
       {/* Far-right editorial callouts */}
-      <aside className="absolute right-10 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-6 text-right lg:flex">
+      <aside className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-5 text-right lg:flex xl:right-10 xl:gap-6">
         <p className="micro-xs max-w-[9rem] text-champagne">Handloom silks &amp; daily drapes</p>
-        <div className="h-[90px] w-[90px] overflow-hidden border border-champagne/45 shadow-soft">
+        <div className="h-[82px] w-[82px] overflow-hidden border border-champagne/45 shadow-soft xl:h-[90px] xl:w-[90px]">
           <img
             src="/images/sarees/zari-macro-gold.jpg"
             alt="Macro detail of folded gold zari silk"
