@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { Eye, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import { RatingBadge } from "./StarRating";
 export function ProductCard({
   product,
   onQuickView,
-  index = 0,
 }: {
   product: Product;
   onQuickView?: (p: Product) => void;
@@ -35,11 +33,7 @@ export function ProductCard({
       : 0;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+    <article
       className={
         "group flex min-w-0 flex-col transition-shadow duration-500 " +
         (royal
@@ -152,6 +146,6 @@ export function ProductCard({
           </Button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
