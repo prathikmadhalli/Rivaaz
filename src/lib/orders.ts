@@ -134,3 +134,12 @@ export const CANCELLATION_REASONS = [
   "Delivery timeframe too long",
   "Other reason",
 ] as const;
+
+/** Maps low-level auth or RPC exceptions on customer order actions into clear user messages. */
+export function formatOrderActionError(err: unknown, fallback: string): string {
+  const message = err instanceof Error ? err.message : fallback;
+  if (/unauthorized|invalid token|missing authorization|no authorization header/i.test(message)) {
+    return "Your session has expired. Please sign in again to continue.";
+  }
+  return message || fallback;
+}

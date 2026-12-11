@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReturnEligibility } from "@/lib/orders";
+import { formatOrderActionError, getReturnEligibility } from "@/lib/orders";
 import { refundOrderPayment, refundPayment } from "@/lib/razorpay.server";
 
 describe("7-Day Return Policy Eligibility", () => {
@@ -72,5 +72,22 @@ describe("Razorpay Refund Processing", () => {
     expect(res.ok).toBe(true);
     expect(res.refundId).toMatch(/^rfnd_test_/);
     expect(res.amount).toBe(320000);
+  });
+});
+
+describe("Order Action Error Formatting", () => {
+  it("translates unauthorized token errors into an expired-session prompt", () => {
+    expect(formatOrderActionError(new Error("Unauthorized: Invalid token"), "Fallback")).toBe(
+      "Your session has expired. Please sign in again to continue.",
+    );
+  });
+
+  it("preserves ordinary error messages and handles non-Error throws", () => {
+    expect(formatOrderActionError(new Error("Order cannot be cancelled"), "Fallback")).toBe(
+      "Order cannot be cancelled",
+    );
+    expect(formatOrderActionError("unknown", "Error cancelling order.")).toBe(
+      "Error cancelling order.",
+    );
   });
 });

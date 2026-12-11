@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
-import { CANCELLATION_REASONS, PAYMENT_LABEL } from "@/lib/orders";
+import { CANCELLATION_REASONS, formatOrderActionError, PAYMENT_LABEL } from "@/lib/orders";
 import { cancelOrder } from "@/lib/orders.functions";
 import type { PaymentMethod, PaymentStatus } from "@/lib/types";
 
@@ -61,7 +61,7 @@ export function CancelOrderDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error cancelling order.");
+      toast.error(formatOrderActionError(e, "Error cancelling order."));
     } finally {
       setLoading(false);
     }

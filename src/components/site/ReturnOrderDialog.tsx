@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
-import { getReturnEligibility, RETURN_REASONS } from "@/lib/orders";
+import { formatOrderActionError, getReturnEligibility, RETURN_REASONS } from "@/lib/orders";
 import { requestReturn } from "@/lib/orders.functions";
 import type { OrderStatus, PaymentMethod } from "@/lib/types";
 
@@ -69,7 +69,7 @@ export function ReturnOrderDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error submitting return request.");
+      toast.error(formatOrderActionError(e, "Error submitting return request."));
     } finally {
       setLoading(false);
     }
