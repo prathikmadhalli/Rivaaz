@@ -16,11 +16,13 @@ import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
 import {
+  formatOrderActionError,
   getReturnEligibility,
   ORDER_STATUS_LABEL,
   orderQuery,
   PAYMENT_LABEL,
   PAYMENT_STATUS_LABEL,
+  withSessionRefresh,
 } from "@/lib/orders";
 import {
   confirmPayment,
@@ -69,7 +71,7 @@ function OrderPage() {
   const { data: returnData, refetch: refetchReturn } = useQuery<OrderReturnRecord | null>({
     queryKey: ["order-return", id],
     queryFn: async () => {
-      const res = await getOrderReturn({ data: { order_id: id } });
+      const res = await withSessionRefresh(() => getOrderReturn({ data: { order_id: id } }));
       return res.returnRequest;
     },
     enabled: ready && !!order && order.order_status === "delivered",
@@ -84,9 +86,11 @@ function OrderPage() {
   useEffect(() => {
     if (!pendingOnline || checked.current) return;
     checked.current = true;
-    void confirmPayment({ data: { order_id: id } }).then((r) => {
-      if (r.paid) void qc.invalidateQueries({ queryKey: ["order", id] });
-    });
+    void withSessionRefresh(() => confirmPayment({ data: { order_id: id } }))
+      .then((r) => {
+        if (r.paid) void qc.invalidateQueries({ queryKey: ["order", id] });
+      })
+      .catch(() => {});
   }, [pendingOnline, id, qc]);
 
   if (!ready || isLoading) {
@@ -124,17 +128,17 @@ function OrderPage() {
   async function payNow() {
     setPaying(true);
     try {
-      const r = await resumePayment({ data: { order_id: id } });
+      const r = await withSessionRefresh(() => resumePayment({ data: { order_id: id } }));
       if (!r.ok) {
         toast.error(r.error);
         return;
       }
       await openRazorpay(r.razorpay, (msg) => toast.error(msg));
-      const v = await confirmPayment({ data: { order_id: id } });
+      const v = await withSessionRefresh(() => confirmPayment({ data: { order_id: id } }));
       if (v.paid) toast.success("Payment received. Thank you!");
       await qc.invalidateQueries({ queryKey: ["order", id] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Payment didn't go through.");
+      toast.error(formatOrderActionError(e, "Payment didn't go through."));
     } finally {
       setPaying(false);
     }

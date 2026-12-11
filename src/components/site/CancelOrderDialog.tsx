@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
-import { CANCELLATION_REASONS, formatOrderActionError, PAYMENT_LABEL } from "@/lib/orders";
+import {
+  CANCELLATION_REASONS,
+  formatOrderActionError,
+  PAYMENT_LABEL,
+  withSessionRefresh,
+} from "@/lib/orders";
 import { cancelOrder } from "@/lib/orders.functions";
 import type { PaymentMethod, PaymentStatus } from "@/lib/types";
 
@@ -45,12 +50,14 @@ export function CancelOrderDialog({
     const selectedReason =
       reason === "Other reason" && customReason.trim() ? customReason.trim() : reason;
     try {
-      const res = await cancelOrder({
-        data: {
-          order_id: order.id,
-          reason: selectedReason,
-        },
-      });
+      const res = await withSessionRefresh(() =>
+        cancelOrder({
+          data: {
+            order_id: order.id,
+            reason: selectedReason,
+          },
+        }),
+      );
 
       if (!res.ok) {
         toast.error(res.error || "Failed to cancel order.");

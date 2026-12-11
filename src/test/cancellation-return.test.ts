@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { formatOrderActionError, getReturnEligibility } from "@/lib/orders";
+import { describe, expect, it, vi } from "vitest";
+import { supabase } from "@/integrations/supabase/client";
+import { formatOrderActionError, getReturnEligibility, withSessionRefresh } from "@/lib/orders";
 import { refundOrderPayment, refundPayment } from "@/lib/razorpay.server";
 
 describe("7-Day Return Policy Eligibility", () => {
@@ -89,5 +90,35 @@ describe("Order Action Error Formatting", () => {
     expect(formatOrderActionError("unknown", "Error cancelling order.")).toBe(
       "Error cancelling order.",
     );
+  });
+});
+
+describe("Session Refresh Retry Helper", () => {
+  it("refreshes the session and retries once after an invalid token rejection", async () => {
+    const refreshSpy = vi.spyOn(supabase.auth, "refreshSession").mockResolvedValue({
+      data: {
+        session: { access_token: "fresh.jwt.token" } as never,
+        user: null,
+      },
+      error: null,
+    });
+    const fn = vi
+      .fn<() => Promise<{ ok: boolean }>>()
+      .mockRejectedValueOnce(new Error("Unauthorized: Invalid token"))
+      .mockResolvedValueOnce({ ok: true });
+
+    await expect(withSessionRefresh(fn)).resolves.toEqual({ ok: true });
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenCalledTimes(2);
+    refreshSpy.mockRestore();
+  });
+
+  it("rethrows non-auth errors without refreshing the session", async () => {
+    const refreshSpy = vi.spyOn(supabase.auth, "refreshSession");
+    const fn = vi.fn().mockRejectedValue(new Error("Network offline"));
+
+    await expect(withSessionRefresh(fn)).rejects.toThrow("Network offline");
+    expect(refreshSpy).not.toHaveBeenCalled();
+    refreshSpy.mockRestore();
   });
 });

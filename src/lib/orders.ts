@@ -135,6 +135,25 @@ export const CANCELLATION_REASONS = [
   "Other reason",
 ] as const;
 
+/** Calls an authenticated server function and refreshes the Supabase session once if rejected as unauthorized. */
+export async function withSessionRefresh<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (
+      !/unauthorized|invalid token|missing authorization|no authorization header/i.test(message)
+    ) {
+      throw err;
+    }
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error || !data.session?.access_token) {
+      throw err;
+    }
+    return await fn();
+  }
+}
+
 /** Maps low-level auth or RPC exceptions on customer order actions into clear user messages. */
 export function formatOrderActionError(err: unknown, fallback: string): string {
   const message = err instanceof Error ? err.message : fallback;

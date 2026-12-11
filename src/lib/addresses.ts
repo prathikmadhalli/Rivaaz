@@ -186,7 +186,7 @@ export async function persistSavedAddresses(
   }
 
   const def = getDefaultAddress(normalized);
-  const { error } = await supabase.auth.updateUser({
+  const metadataPayload = {
     data: {
       saved_addresses: normalized,
       ...(def
@@ -197,7 +197,14 @@ export async function persistSavedAddresses(
           }
         : {}),
     },
-  });
+  };
+  let { error } = await supabase.auth.updateUser(metadataPayload);
+  if (error && /jwt|token|unauthori|not authenticated/i.test(error.message)) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    if (refreshed.session) {
+      ({ error } = await supabase.auth.updateUser(metadataPayload));
+    }
+  }
   if (error) {
     console.warn("Saved locations auth sync fallback:", error.message);
   }

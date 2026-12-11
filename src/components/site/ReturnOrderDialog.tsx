@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
-import { formatOrderActionError, getReturnEligibility, RETURN_REASONS } from "@/lib/orders";
+import {
+  formatOrderActionError,
+  getReturnEligibility,
+  RETURN_REASONS,
+  withSessionRefresh,
+} from "@/lib/orders";
 import { requestReturn } from "@/lib/orders.functions";
 import type { OrderStatus, PaymentMethod } from "@/lib/types";
 
@@ -51,14 +56,16 @@ export function ReturnOrderDialog({
 
     setLoading(true);
     try {
-      const res = await requestReturn({
-        data: {
-          order_id: order.id,
-          reason,
-          comments: comments.trim() || undefined,
-          confirm_tags_packaging: true,
-        },
-      });
+      const res = await withSessionRefresh(() =>
+        requestReturn({
+          data: {
+            order_id: order.id,
+            reason,
+            comments: comments.trim() || undefined,
+            confirm_tags_packaging: true,
+          },
+        }),
+      );
 
       if (!res.ok) {
         toast.error(res.error || "Unable to submit return request.");

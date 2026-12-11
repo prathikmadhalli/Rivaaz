@@ -38,6 +38,7 @@ import {
   isValidIndianPincode,
   priceBreakdown,
 } from "@/lib/pricing";
+import { formatOrderActionError, withSessionRefresh } from "@/lib/orders";
 import { confirmPayment, createVerifiedOrder, getPaymentOptions } from "@/lib/orders.functions";
 import { openRazorpay } from "@/lib/razorpay";
 import type { PaymentMethod, ShippingAddress } from "@/lib/types";
@@ -98,7 +99,7 @@ function CheckoutPage() {
     queryKey: ["payment-options"],
     queryFn: () => getPaymentOptions(),
   });
-  const online = payOpts?.online ?? false;
+  const online = payOpts?.online ?? true;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -281,21 +282,48 @@ function CheckoutPage() {
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!pinOk || !phoneOk || !methodOk || stockIssue || items.length === 0) return;
+    if (stockIssue || items.length === 0) return;
+    if (name.trim().length < 2) {
+      toast.error("Please enter your full name.");
+      return;
+    }
+    if (!phoneOk) {
+      toast.error("Please enter a valid phone number.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    if (
+      addr.line1.trim().length < 3 ||
+      addr.city.trim().length < 2 ||
+      addr.state.trim().length < 2
+    ) {
+      toast.error("Please complete your street, city, and state.");
+      return;
+    }
+    if (!pinOk) {
+      toast.error("Please enter a valid PIN / postal code.");
+      return;
+    }
+    if (!methodOk) return;
     if (saveLocation && user?.id) {
       await saveCurrentLocation(false);
     }
     setBusy(true);
     try {
-      const res = await createVerifiedOrder({
-        data: {
-          items: items.map((i) => ({ product_id: i.product.id, quantity: i.line.quantity })),
-          customer: { name, phone, email },
-          shipping: addr,
-          payment_method: method,
-          coupon: coupon?.code ?? "",
-        },
-      });
+      const res = await withSessionRefresh(() =>
+        createVerifiedOrder({
+          data: {
+            items: items.map((i) => ({ product_id: i.product.id, quantity: i.line.quantity })),
+            customer: { name, phone, email },
+            shipping: addr,
+            payment_method: method,
+            coupon: coupon?.code ?? "",
+          },
+        }),
+      );
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -307,7 +335,9 @@ function CheckoutPage() {
         } else {
           await openRazorpay(res.razorpay, (msg) => toast.error(msg));
         }
-        const v = await confirmPayment({ data: { order_id: res.orderId } });
+        const v = await withSessionRefresh(() =>
+          confirmPayment({ data: { order_id: res.orderId } }),
+        );
         clear();
         if (!v.paid) {
           toast(
@@ -321,11 +351,9 @@ function CheckoutPage() {
       navigate({ to: "/order/$id", params: { id: res.orderId }, search: { placed: true } });
     } catch (err) {
       console.error("Order placement exception:", err);
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong placing your order. Please try again.";
-      toast.error(msg);
+      toast.error(
+        formatOrderActionError(err, "Something went wrong placing your order. Please try again."),
+      );
     } finally {
       setBusy(false);
     }
