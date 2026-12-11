@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
@@ -15,22 +15,49 @@ export const NAV_LINKS = [
   { to: "/heritage", label: "Heritage" },
 ] as const;
 
-export function Header({ overlay = false }: { overlay?: boolean }) {
+export function Header({ overlay = false, royal = false }: { overlay?: boolean; royal?: boolean }) {
   const { count, setOpen } = useCart();
   const { user } = useAuth();
   const { count: wishlistCount } = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollRoyal, setScrollRoyal] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const updateHeaderState = () => {
+      setScrolled(window.scrollY > 24);
+      if (!overlay) {
+        setScrollRoyal(false);
+        return;
+      }
+      const royalSections = document.querySelectorAll<HTMLElement>('[data-nav-surface="royal"]');
+      // Use offsetHeight (not getBoundingClientRect().bottom) because before `scrolled`
+      // switches the overlay header from `absolute` to `fixed`, its viewport rect goes negative.
+      const navHeight = headerRef.current?.offsetHeight ?? 96;
+      const enterY = navHeight + 16;
+      let inRoyal = false;
+      royalSections.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= enterY && rect.bottom > navHeight) {
+          inRoyal = true;
+        }
+      });
+      setScrollRoyal(inRoyal);
+    };
+
+    updateHeaderState();
+    window.addEventListener("scroll", updateHeaderState, { passive: true });
+    window.addEventListener("resize", updateHeaderState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateHeaderState);
+      window.removeEventListener("resize", updateHeaderState);
+    };
+  }, [overlay]);
 
   const isTransparentHero = overlay && !scrolled;
+  const isRoyalNav = !isTransparentHero && (royal || (overlay && scrollRoyal));
   const darkRightIcons = isTransparentHero;
 
   const iconClass = darkRightIcons
@@ -45,6 +72,8 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <header
+      ref={headerRef}
+      data-nav-theme={isTransparentHero ? "hero" : isRoyalNav ? "royal" : "espresso"}
       className={
         (overlay
           ? scrolled
@@ -54,12 +83,21 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         "z-40 transition-colors duration-300"
       }
     >
-      <div className="border-b border-champagne/15 bg-[#140E0B]/95 px-4 py-1.5 text-center text-xs tracking-widest text-champagne/85">
+      {!isTransparentHero && (
+        <div
+          aria-hidden="true"
+          className={
+            "pointer-events-none absolute inset-0 z-0 surface-royal-nav transition-opacity duration-300 " +
+            (isRoyalNav ? "opacity-100" : "opacity-0")
+          }
+        />
+      )}
+      <div className="relative z-10 border-b border-champagne/15 bg-[#140E0B]/95 px-4 py-1.5 text-center text-xs tracking-widest text-champagne/85">
         <span className="font-medium text-amber">ATELIER PRIVILEGE:</span> Use code{" "}
         <span className="font-mono font-semibold text-amber">WELCOME10</span> for 10% off your
         maiden heirloom &middot; Complimentary Insured Transit
       </div>
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-6 md:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-6 md:px-6 lg:px-10">
         <nav className="flex items-center gap-4 md:gap-5 lg:gap-7" aria-label="Main">
           <Link
             to="/"
@@ -91,7 +129,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </ul>
         </nav>
 
-        <div className={`flex items-center gap-0.5 sm:gap-1 ${rightActionColor}`}>
+        <div className={`relative z-10 flex items-center gap-0.5 sm:gap-1 ${rightActionColor}`}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}

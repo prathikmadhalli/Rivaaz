@@ -5,7 +5,7 @@ import { Footer } from "./Footer";
 export function PageShell({ children, royal = false }: { children: ReactNode; royal?: boolean }) {
   return (
     <div className={"flex min-h-screen flex-col " + (royal ? "surface-royal" : "bg-background")}>
-      <Header />
+      <Header royal={royal} />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

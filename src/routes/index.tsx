@@ -42,10 +42,7 @@ function Index() {
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <Hero showHeader={false} />
 
-        <section
-          id="collections"
-          className="surface-everyday scroll-mt-[var(--header-offset)] py-24"
-        >
+        <section id="collections" data-nav-surface="everyday" className="surface-everyday py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <SectionHeading
               eyebrow="Section I · Everyday sarees"
@@ -61,7 +58,7 @@ function Index() {
           </div>
         </section>
 
-        <section className="surface-royal py-24">
+        <section data-nav-surface="royal" className="surface-royal py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <SectionHeading
               royal
