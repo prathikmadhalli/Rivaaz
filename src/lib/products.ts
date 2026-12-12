@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product, Review } from "./types";
 import { resolveImage, signImagePaths } from "./images";
+import { inspectImageMagicBytes, MAX_IMAGE_UPLOAD_BYTES, readFileBytes } from "./image-upload";
 
 async function withPhotos(list: Product[]): Promise<Product[]> {
   const links = await signImagePaths(list.flatMap((p) => [...p.images, p.zari_detail_image]));
@@ -70,11 +71,16 @@ export async function uploadImage(
 ): Promise<string> {
   const allowed = ["image/jpeg", "image/png", "image/webp"];
   if (!allowed.includes(file.type)) throw new Error("Please choose a JPG, PNG or WEBP image.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("Images must be 5 MB or smaller.");
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+  if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    throw new Error("Images must be 5 MB or smaller.");
+  }
+  const headerBytes = await readFileBytes(file.slice(0, 16));
+  const magic = inspectImageMagicBytes(headerBytes);
+  if (!magic.ok) throw new Error(magic.error);
+
+  const path = `${folder}/${crypto.randomUUID()}.${magic.ext}`;
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
-    contentType: file.type,
+    contentType: magic.mime,
     upsert: false,
   });
   if (error) throw error;

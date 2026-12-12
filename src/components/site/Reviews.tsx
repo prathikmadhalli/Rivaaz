@@ -9,8 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { reviewsQuery, uploadImage } from "@/lib/products";
-import { submitReview } from "@/lib/orders.functions";
+import { reviewsQuery } from "@/lib/products";
+import { submitReview, uploadReviewImage } from "@/lib/orders.functions";
+import {
+  bytesToBase64,
+  inspectImageMagicBytes,
+  MAX_IMAGE_UPLOAD_BYTES,
+  readFileBytes,
+} from "@/lib/image-upload";
 import type { Product } from "@/lib/types";
 import { StarRating } from "./StarRating";
 import { isSafeHttpsImageUrl } from "@/lib/safe-validation";
@@ -124,6 +130,7 @@ function ReviewForm({ product }: { product: Product }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const submit = useServerFn(submitReview);
+  const uploadPhoto = useServerFn(uploadReviewImage);
   const { data: orderId } = useQuery({
     queryKey: ["reviewable", product.id, user?.id],
     enabled: !!user,
@@ -164,7 +171,25 @@ function ReviewForm({ product }: { product: Product }) {
         e.preventDefault();
         setBusy(true);
         try {
-          const image = file ? await uploadImage("review-images", user.id, file) : null;
+          let image: string | null = null;
+          if (file) {
+            if (file.size <= 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
+              throw new Error("Images must be 5 MB or smaller.");
+            }
+            const bytes = await readFileBytes(file);
+            const magic = inspectImageMagicBytes(bytes);
+            if (!magic.ok) throw new Error(magic.error);
+
+            const uploaded = await uploadPhoto({
+              data: {
+                product_id: product.id,
+                order_id: orderId,
+                data_base64: bytesToBase64(bytes),
+              },
+            });
+            if (!uploaded.ok) throw new Error(uploaded.error);
+            image = uploaded.url;
+          }
           const res = await submit({
             data: {
               product_id: product.id,

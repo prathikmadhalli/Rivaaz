@@ -211,6 +211,72 @@ export const confirmPayment = createServerFn({ method: "POST" })
     }
   });
 
+export const uploadReviewImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) =>
+    z
+      .object({
+        product_id: uuidSchema,
+        order_id: uuidSchema,
+        data_base64: z
+          .string()
+          .trim()
+          .min(16)
+          .max(7_500_000)
+          .regex(/^[A-Za-z0-9+/=]+$/, "Invalid upload encoding"),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { checkRateLimit } = await import("./rate-limit.server");
+    const limit = checkRateLimit(`review:upload:${context.userId}`, 10, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return { ok: false as const, error: "Too many uploads. Please wait a few minutes." };
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { processVerifiedReviewUpload, REVIEW_UPLOAD_TTL_SECONDS } = await import(
+      "./upload.server"
+    );
+
+    return await processVerifiedReviewUpload({
+      userId: context.userId,
+      orderId: data.order_id,
+      productId: data.product_id,
+      dataBase64: data.data_base64,
+      deps: {
+        verifyDeliveredPurchase: async (userId, orderId, productId) => {
+          const { data: order } = await supabaseAdmin
+            .from("orders")
+            .select("id, user_id, order_status")
+            .eq("id", orderId)
+            .maybeSingle();
+          if (!order || order.user_id !== userId || order.order_status !== "delivered") {
+            return false;
+          }
+          const { data: item } = await supabaseAdmin
+            .from("order_items")
+            .select("id")
+            .eq("order_id", orderId)
+            .eq("product_id", productId)
+            .maybeSingle();
+          return Boolean(item);
+        },
+        storeObject: async (safePath, bytes, contentType) => {
+          const { error: uploadErr } = await supabaseAdmin.storage
+            .from("review-images")
+            .upload(safePath, bytes, { contentType, upsert: false });
+          if (uploadErr) throw uploadErr;
+          const { data: signed, error: signErr } = await supabaseAdmin.storage
+            .from("review-images")
+            .createSignedUrl(safePath, REVIEW_UPLOAD_TTL_SECONDS);
+          if (signErr || !signed) throw signErr ?? new Error("Could not create image link");
+          return signed.signedUrl;
+        },
+      },
+    });
+  });
+
 export const submitReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => reviewInputSchema.parse(input))
