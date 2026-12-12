@@ -44,43 +44,72 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-function applySecurityHeaders(response: Response): Response {
+function collectSupabaseOrigins(): string {
+  const origins: string[] = [];
+  for (const key of ["SUPABASE_URL", "VITE_SUPABASE_URL"]) {
+    const val = process.env[key];
+    if (!val) continue;
+    try {
+      const origin = new URL(val).origin;
+      if (!origins.includes(origin)) origins.push(origin);
+    } catch {
+      // Ignore invalid URL
+    }
+  }
+  return origins.length > 0 ? " " + origins.join(" ") : "";
+}
+
+function isHttpsRequest(request?: Request): boolean {
+  if (!request) return false;
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (forwardedProto) return forwardedProto === "https";
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function applySecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
+  const isDev = process.env["NODE_ENV"] !== "production";
+
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  if (!isDev) {
+    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
   if (!headers.has("Content-Security-Policy")) {
-    const customSupabaseUrls: string[] = [];
-    for (const key of ["SUPABASE_URL", "VITE_SUPABASE_URL"]) {
-      const val = process.env[key];
-      if (val) {
-        try {
-          const origin = new URL(val).origin;
-          if (!customSupabaseUrls.includes(origin)) customSupabaseUrls.push(origin);
-        } catch {
-          // Ignore invalid URL
-        }
-      }
-    }
-    const extraConnect = customSupabaseUrls.length > 0 ? " " + customSupabaseUrls.join(" ") : "";
-
-    const isDev = process.env["NODE_ENV"] !== "production";
+    const extraOrigins = collectSupabaseOrigins();
+    const wsDirective = isDev ? " ws: wss:" : "";
+    // TanStack Start emits inline SSR dehydration/scroll scripts, so script-src retains 'unsafe-inline' in prod.
     const scriptSrc = isDev
-      ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com;"
-      : "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com;";
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com;"
+      : "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com;";
 
-    const csp = [
+    const directives = [
+      "default-src 'self';",
       scriptSrc,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;",
       "font-src 'self' https://fonts.gstatic.com data:;",
-      "img-src 'self' data: blob: https:;",
-      `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com ws: wss:${extraConnect};`,
+      `img-src 'self' data: blob: https://*.supabase.co https://*.razorpay.com${extraOrigins};`,
+      `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com${wsDirective}${extraOrigins};`,
       "worker-src 'self' blob:;",
       "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;",
-    ].join(" ");
+      "frame-ancestors 'self';",
+      "object-src 'none';",
+      "base-uri 'self';",
+      `form-action 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.supabase.co${extraOrigins};`,
+    ];
+    if (!isDev && isHttpsRequest(request)) {
+      directives.push("upgrade-insecure-requests;");
+    }
 
-    headers.set("Content-Security-Policy", csp);
+    headers.set("Content-Security-Policy", directives.join(" "));
   }
   return new Response(response.body, {
     status: response.status,
@@ -98,14 +127,14 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      return applySecurityHeaders(normalized);
+      return applySecurityHeaders(normalized, request);
     } catch (error) {
       console.error(error);
       const errRes = new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
-      return applySecurityHeaders(errRes);
+      return applySecurityHeaders(errRes, request);
     }
   },
 };
