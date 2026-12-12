@@ -27,7 +27,7 @@ function PrivacyPage() {
       <article className="mx-auto max-w-[820px] px-5 py-16 md:px-10 md:py-24 text-champagne">
         <p className="micro-xs text-amber">DPDP Act 2023 Compliance</p>
         <h1 className="display-title mt-3 text-5xl text-champagne md:text-6xl">Privacy Policy</h1>
-        <p className="mt-4 text-xs uppercase tracking-widest text-champagne/75">
+        <p className="mt-4 text-xs uppercase tracking-widest text-champagne/80">
           Last updated: December 2026
         </p>
 

@@ -29,7 +29,7 @@ function TermsPage() {
         <h1 className="display-title mt-3 text-5xl text-champagne md:text-6xl">
           Terms, Shipping &amp; Returns
         </h1>
-        <p className="mt-4 text-xs uppercase tracking-widest text-champagne/75">
+        <p className="mt-4 text-xs uppercase tracking-widest text-champagne/80">
           Last updated: December 2026
         </p>
 
