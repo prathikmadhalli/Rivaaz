@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { reviewInputSchema, uuidSchema } from "./safe-validation";
+import { parseOrSanitize, reviewInputSchema, uuidSchema } from "./safe-validation";
 import type { RawTrackedOrderRow } from "./tracking-lookup.server";
 
 const itemSchema = z.object({
@@ -62,7 +62,7 @@ export const getPaymentOptions = createServerFn({ method: "GET" }).handler(async
 
 export const createVerifiedOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => orderSchema.parse(input))
+  .validator((input: unknown) => parseOrSanitize(orderSchema, input))
   .handler(async ({ data, context }) => {
     const { checkRateLimit } = await import("./rate-limit.server");
     const limit = checkRateLimit(`order:create:${context.userId}`, 10, 10 * 60 * 1000);
@@ -191,7 +191,7 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
 /** Checks the caller's own online order with Razorpay and records the payment if it went through. */
 export const confirmPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => z.object({ order_id: uuidSchema }).parse(input))
+  .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
   .handler(async ({ data, context }) => {
     // RLS-scoped read: only the order's owner (or the store owner) gets a row back.
     const { data: own } = await context.supabase
@@ -214,8 +214,8 @@ export const confirmPayment = createServerFn({ method: "POST" })
 export const uploadReviewImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z
-      .object({
+    parseOrSanitize(
+      z.object({
         product_id: uuidSchema,
         order_id: uuidSchema,
         data_base64: z
@@ -224,8 +224,9 @@ export const uploadReviewImage = createServerFn({ method: "POST" })
           .min(16)
           .max(7_500_000)
           .regex(/^[A-Za-z0-9+/=]+$/, "Invalid upload encoding"),
-      })
-      .parse(input),
+      }),
+      input,
+    ),
   )
   .handler(async ({ data, context }) => {
     const { checkRateLimit } = await import("./rate-limit.server");
@@ -279,7 +280,7 @@ export const uploadReviewImage = createServerFn({ method: "POST" })
 
 export const submitReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => reviewInputSchema.parse(input))
+  .validator((input: unknown) => parseOrSanitize(reviewInputSchema, input))
   .handler(async ({ data, context }) => {
     const { checkRateLimit } = await import("./rate-limit.server");
     const limit = checkRateLimit(`review:submit:${context.userId}`, 10, 10 * 60 * 1000);
@@ -311,7 +312,7 @@ export const submitReview = createServerFn({ method: "POST" })
 /** Re-opens payment for the caller's own unpaid online order (Razorpay allows repeat attempts on one order). */
 export const resumePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => z.object({ order_id: uuidSchema }).parse(input))
+  .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
   .handler(async ({ data, context }) => {
     const { razorpayEnv } = await import("./razorpay.server");
     const env = razorpayEnv();
@@ -356,12 +357,13 @@ export const resumePayment = createServerFn({ method: "POST" })
 export const cancelOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z
-      .object({
+    parseOrSanitize(
+      z.object({
         order_id: uuidSchema,
         reason: z.string().trim().max(300).optional(),
-      })
-      .parse(input),
+      }),
+      input,
+    ),
   )
   .handler(async ({ data, context }) => {
     const { checkRateLimit } = await import("./rate-limit.server");
@@ -464,16 +466,17 @@ export const cancelOrder = createServerFn({ method: "POST" })
 export const requestReturn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z
-      .object({
+    parseOrSanitize(
+      z.object({
         order_id: uuidSchema,
         reason: z.string().trim().min(2, "Please select a return reason").max(200),
         comments: z.string().trim().max(2000).optional(),
         confirm_tags_packaging: z.literal(true, {
           error: "You must confirm that authentic tags and original packaging are intact.",
         }),
-      })
-      .parse(input),
+      }),
+      input,
+    ),
   )
   .handler(async ({ data, context }) => {
     const { checkRateLimit } = await import("./rate-limit.server");
@@ -578,7 +581,7 @@ export interface OrderReturnRecord {
 /** Fetches return status for an order, if any. */
 export const getOrderReturn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) => z.object({ order_id: uuidSchema }).parse(input))
+  .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
   .handler(async ({ data, context }): Promise<{ returnRequest: OrderReturnRecord | null }> => {
     try {
       const dynamicClient = context.supabase as unknown as {
@@ -626,12 +629,13 @@ export interface TrackedOrderSummary {
 /** Looks up delivery tracking for a placed order using Order Number plus verifying email or phone. */
 export const lookupOrderTracking = createServerFn({ method: "POST" })
   .validator((input: unknown) =>
-    z
-      .object({
+    parseOrSanitize(
+      z.object({
         order_number: z.string().trim().min(4, "Enter a valid order number").max(40),
         contact: z.string().trim().min(3, "Enter the full order phone number or email").max(160),
-      })
-      .parse(input),
+      }),
+      input,
+    ),
   )
   .handler(
     async ({

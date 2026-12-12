@@ -45,3 +45,24 @@ export const reviewInputSchema = z.object({
   comment: z.string().trim().min(10).max(2000),
   review_image: safeImageUrlSchema.nullable().optional(),
 });
+
+const GENERIC_VALIDATION_ERROR = "Please check your submitted details and try again.";
+
+/**
+ * Validates untrusted input with a Zod schema and throws a concise plain Error instead of
+ * serializing raw Zod issue arrays, internal regex patterns, or field paths to callers.
+ */
+export function parseOrSanitize<T>(schema: z.ZodType<T>, input: unknown): T {
+  const result = schema.safeParse(input);
+  if (result.success) return result.data;
+
+  const first = result.error.issues[0];
+  const msg = first?.message?.trim() ?? "";
+  const isCustomFriendly =
+    msg.length > 0 &&
+    !/^(Invalid |Too small|Too big|Expected |Required)/i.test(msg) &&
+    !msg.includes("expected ") &&
+    !msg.includes("pattern");
+
+  throw new Error(isCustomFriendly ? msg : GENERIC_VALIDATION_ERROR);
+}

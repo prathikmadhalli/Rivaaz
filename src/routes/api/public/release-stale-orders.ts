@@ -25,7 +25,10 @@ export const Route = createFileRoute("/api/public/release-stale-orders")({
             .not("gateway_order_id", "is", null)
             .order("created_at", { ascending: true })
             .limit(25);
-          if (error) return new Response(`lookup failed: ${error.message}`, { status: 500 });
+          if (error) {
+            console.error("stale order lookup failed", error.message);
+            return new Response("Service unavailable, retry later", { status: 500 });
+          }
           for (const o of pending ?? []) {
             if (!o.gateway_order_id) continue;
             try {
@@ -41,7 +44,10 @@ export const Route = createFileRoute("/api/public/release-stale-orders")({
         }
 
         const { data: released, error: relErr } = await supabaseAdmin.rpc("release_stale_orders");
-        if (relErr) return new Response(`release failed: ${relErr.message}`, { status: 500 });
+        if (relErr) {
+          console.error("stale order release failed", relErr.message);
+          return new Response("Service unavailable, retry later", { status: 500 });
+        }
         return Response.json({ checked, paid, released });
       },
     },
