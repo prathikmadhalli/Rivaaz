@@ -14,4 +14,13 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches /reset-password, /privacy, and /terms routes cleanly", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    for (const path of ["/reset-password", "/privacy", "/terms"]) {
+      const matches = router.matchRoutes(path);
+      expect(matches.at(-1)?.routeId).toBe(path);
+    }
+  });
 });

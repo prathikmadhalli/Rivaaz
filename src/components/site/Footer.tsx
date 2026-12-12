@@ -37,17 +37,29 @@ export function Footer() {
             Heritage &amp; Craft
           </Link>
         </div>
-        <div className="flex flex-col gap-2">
-          <p className="micro-xs mb-1 text-champagne/80">Care &amp; Policies</p>
+        <div className="flex flex-col gap-1">
+          <p className="micro-xs mb-2 text-champagne/80">Care &amp; Policies</p>
           <Link
             to="/track-order"
             className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
           >
             Track my order
           </Link>
-          <p className="text-sm text-champagne/80">Free shipping in India above ₹5,000</p>
+          <Link
+            to="/privacy"
+            className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            to="/terms"
+            className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
+          >
+            Terms &amp; Returns
+          </Link>
+          <p className="mt-1 text-sm text-champagne/80">Free shipping in India above ₹5,000</p>
           <p className="text-sm text-champagne/80">Cash on Delivery up to ₹25,000</p>
-          <p className="text-xs text-champagne/80 mt-1">
+          <p className="mt-1 text-xs text-champagne/80">
             Authentic Handloom Certified · DPDP 2023 Compliant
           </p>
         </div>

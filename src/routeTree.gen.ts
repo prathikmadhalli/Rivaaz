@@ -15,8 +15,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as EverydayRouteImport } from './routes/everyday'
 import { Route as HeritageRouteImport } from './routes/heritage'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoyalCoutureRouteImport } from './routes/royal-couture'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
 import { Route as SareeSlugRouteImport } from './routes/saree.$slug'
@@ -53,6 +55,11 @@ const HeritageRoute = HeritageRouteImport.update({
   path: '/heritage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -61,6 +68,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const RoyalCoutureRoute = RoyalCoutureRouteImport.update({
   id: '/royal-couture',
   path: '/royal-couture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackOrderRoute = TrackOrderRouteImport.update({
@@ -98,8 +110,10 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
@@ -113,8 +127,10 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
@@ -129,8 +145,10 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
   '/saree/$slug': typeof SareeSlugRoute
@@ -146,8 +164,10 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/privacy'
     | '/reset-password'
     | '/royal-couture'
+    | '/terms'
     | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
@@ -161,8 +181,10 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/privacy'
     | '/reset-password'
     | '/royal-couture'
+    | '/terms'
     | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
@@ -176,8 +198,10 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/privacy'
     | '/reset-password'
     | '/royal-couture'
+    | '/terms'
     | '/track-order'
     | '/order/$id'
     | '/saree/$slug'
@@ -192,8 +216,10 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   EverydayRoute: typeof EverydayRoute
   HeritageRoute: typeof HeritageRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RoyalCoutureRoute: typeof RoyalCoutureRoute
+  TermsRoute: typeof TermsRoute
   TrackOrderRoute: typeof TrackOrderRoute
   OrderIdRoute: typeof OrderIdRoute
   SareeSlugRoute: typeof SareeSlugRoute
@@ -245,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HeritageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -257,6 +290,13 @@ declare module '@tanstack/react-router' {
       path: '/royal-couture'
       fullPath: '/royal-couture'
       preLoaderRoute: typeof RoyalCoutureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track-order': {
@@ -304,8 +344,10 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   EverydayRoute: EverydayRoute,
   HeritageRoute: HeritageRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RoyalCoutureRoute: RoyalCoutureRoute,
+  TermsRoute: TermsRoute,
   TrackOrderRoute: TrackOrderRoute,
   OrderIdRoute: OrderIdRoute,
   SareeSlugRoute: SareeSlugRoute,
