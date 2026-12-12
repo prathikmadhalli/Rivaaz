@@ -414,9 +414,7 @@ export const requestReturn = createServerFn({ method: "POST" })
         reason: z.string().trim().min(2, "Please select a return reason").max(200),
         comments: z.string().trim().max(2000).optional(),
         confirm_tags_packaging: z.literal(true, {
-          errorMap: () => ({
-            message: "You must confirm that authentic tags and original packaging are intact.",
-          }),
+          error: "You must confirm that authentic tags and original packaging are intact.",
         }),
       })
       .parse(input),
