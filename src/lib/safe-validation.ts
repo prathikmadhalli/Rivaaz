@@ -29,13 +29,9 @@ export function isSafeHttpsImageUrl(raw: string): boolean {
   }
 }
 
-export const safeImageUrlSchema = z
-  .string()
-  .trim()
-  .max(2000)
-  .refine(isSafeHttpsImageUrl, {
-    message: "Review image URL must be a valid HTTPS link.",
-  });
+export const safeImageUrlSchema = z.string().trim().max(2000).refine(isSafeHttpsImageUrl, {
+  message: "Review image URL must be a valid HTTPS link.",
+});
 
 export const reviewInputSchema = z.object({
   product_id: uuidSchema,

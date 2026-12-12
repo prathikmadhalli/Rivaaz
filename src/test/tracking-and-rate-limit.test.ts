@@ -47,14 +47,18 @@ describe("Order tracking security & rate limiting", () => {
   });
 
   it("rejects partial 6-digit phone suffixes and accepts full phone or email", () => {
-    expect(matchesOrderContact(SAMPLE_ORDER.customer_email, SAMPLE_ORDER.customer_phone, "011223")).toBe(
-      false,
-    );
+    expect(
+      matchesOrderContact(SAMPLE_ORDER.customer_email, SAMPLE_ORDER.customer_phone, "011223"),
+    ).toBe(false);
     expect(
       matchesOrderContact(SAMPLE_ORDER.customer_email, SAMPLE_ORDER.customer_phone, "9000011223"),
     ).toBe(true);
     expect(
-      matchesOrderContact(SAMPLE_ORDER.customer_email, SAMPLE_ORDER.customer_phone, "+91 90000 11223"),
+      matchesOrderContact(
+        SAMPLE_ORDER.customer_email,
+        SAMPLE_ORDER.customer_phone,
+        "+91 90000 11223",
+      ),
     ).toBe(true);
     expect(
       matchesOrderContact(

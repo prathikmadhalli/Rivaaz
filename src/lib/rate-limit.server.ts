@@ -2,8 +2,7 @@ const buckets = new Map<string, number[]>();
 const MAX_BUCKETS = 10_000;
 
 export type RateLimitResult =
-  | { allowed: true; remaining: number }
-  | { allowed: false; retryAfterSeconds: number };
+  { allowed: true; remaining: number } | { allowed: false; retryAfterSeconds: number };
 
 /** Sliding-window in-memory rate limiter keyed by client IP, user ID, or resource. */
 export function checkRateLimit(
@@ -46,7 +45,10 @@ function pruneExpiredBuckets(cutoff: number): void {
 }
 
 /** Extracts a best-effort client IP from trusted proxy/edge headers. */
-export function getClientIdentifier(request: Request | null | undefined, fallback = "local"): string {
+export function getClientIdentifier(
+  request: Request | null | undefined,
+  fallback = "local",
+): string {
   if (!request?.headers) return fallback;
   const cfIp = request.headers.get("cf-connecting-ip")?.trim();
   if (cfIp) return cfIp;

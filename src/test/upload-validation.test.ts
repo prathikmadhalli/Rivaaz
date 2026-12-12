@@ -76,7 +76,9 @@ describe("Upload magic-byte & size validation (F-07)", () => {
 
   it("derives extension & MIME from real magic bytes for valid PNG uploads", async () => {
     const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
-    const storeSpy = vi.fn(async (p: string, _b: Uint8Array, mime: string) => `https://cdn/${p}?t=${mime}`);
+    const storeSpy = vi.fn(
+      async (p: string, _b: Uint8Array, mime: string) => `https://cdn/${p}?t=${mime}`,
+    );
 
     const res = await processVerifiedReviewUpload({
       userId: "user-1",

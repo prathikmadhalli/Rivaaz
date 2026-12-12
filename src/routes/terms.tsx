@@ -88,7 +88,10 @@ function TermsPage() {
         </div>
 
         <div className="mt-12 flex flex-wrap gap-6 border-t border-hairline pt-6 text-xs uppercase tracking-widest">
-          <Link to="/privacy" className="inline-flex min-h-11 items-center text-amber hover:underline">
+          <Link
+            to="/privacy"
+            className="inline-flex min-h-11 items-center text-amber hover:underline"
+          >
             View Privacy Policy (DPDP 2023) →
           </Link>
           <Link

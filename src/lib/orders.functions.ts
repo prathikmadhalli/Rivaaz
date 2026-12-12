@@ -236,9 +236,8 @@ export const uploadReviewImage = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { processVerifiedReviewUpload, REVIEW_UPLOAD_TTL_SECONDS } = await import(
-      "./upload.server"
-    );
+    const { processVerifiedReviewUpload, REVIEW_UPLOAD_TTL_SECONDS } =
+      await import("./upload.server");
 
     return await processVerifiedReviewUpload({
       userId: context.userId,

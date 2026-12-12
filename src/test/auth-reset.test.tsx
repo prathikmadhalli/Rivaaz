@@ -13,9 +13,8 @@ const mockUpdateUser = vi.fn(async (_attrs: { password: string }) => ({ data: {}
 const mockSignOut = vi.fn(async () => ({ error: null }));
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>(
-    "@tanstack/react-router",
-  );
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => vi.fn(),
@@ -121,7 +120,9 @@ describe("AuthPage password recovery flow", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByRole("heading", { name: /link expired or invalid/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /link expired or invalid/i }),
+    ).toBeInTheDocument();
   });
 
   it("updates password and closes recovery session when recovery token is valid", async () => {

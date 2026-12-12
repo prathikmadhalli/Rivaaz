@@ -74,23 +74,26 @@ function PrivacyPage() {
               <Link to="/account" className="text-amber underline underline-offset-4">
                 My Account
               </Link>
-              , or you may contact our Atelier Stylist via the concierge link in your storefront
-              for account deletion or data requests.
+              , or you may contact our Atelier Stylist via the concierge link in your storefront for
+              account deletion or data requests.
             </p>
           </section>
 
           <section className="space-y-2.5">
             <h2 className="font-display text-2xl text-champagne">5. Cookies &amp; Local Storage</h2>
             <p>
-              Essential session storage and local storage keys are used solely to maintain your sign-in
-              session, shopping bag, and saved wishlist across page visits. No third-party
+              Essential session storage and local storage keys are used solely to maintain your
+              sign-in session, shopping bag, and saved wishlist across page visits. No third-party
               behavioral advertising trackers are embedded.
             </p>
           </section>
         </div>
 
         <div className="mt-12 flex flex-wrap gap-6 border-t border-hairline pt-6 text-xs uppercase tracking-widest">
-          <Link to="/terms" className="inline-flex min-h-11 items-center text-amber hover:underline">
+          <Link
+            to="/terms"
+            className="inline-flex min-h-11 items-center text-amber hover:underline"
+          >
             View Terms, Shipping &amp; Returns →
           </Link>
           <Link

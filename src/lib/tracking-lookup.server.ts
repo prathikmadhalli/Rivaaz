@@ -75,14 +75,24 @@ export async function performTrackingLookup(params: {
   now?: number;
 }): Promise<{ ok: true; order: TrackedOrderSummary } | { ok: false; error: string }> {
   const now = params.now ?? Date.now();
-  const ipLimit = checkRateLimit(`track:ip:${params.clientId}`, TRACKING_MAX_PER_IP, TRACKING_WINDOW_MS, now);
+  const ipLimit = checkRateLimit(
+    `track:ip:${params.clientId}`,
+    TRACKING_MAX_PER_IP,
+    TRACKING_WINDOW_MS,
+    now,
+  );
   if (!ipLimit.allowed) {
     return { ok: false, error: TRACKING_RATE_LIMIT_ERROR };
   }
 
   const normalizedNumber = normalizeOrderNumber(params.orderNumber);
   const orderBucketKey = `track:ord:${params.clientId}:${normalizedNumber ?? "invalid"}`;
-  const orderLimit = checkRateLimit(orderBucketKey, TRACKING_MAX_PER_ORDER, TRACKING_WINDOW_MS, now);
+  const orderLimit = checkRateLimit(
+    orderBucketKey,
+    TRACKING_MAX_PER_ORDER,
+    TRACKING_WINDOW_MS,
+    now,
+  );
   if (!orderLimit.allowed) {
     return { ok: false, error: TRACKING_RATE_LIMIT_ERROR };
   }
