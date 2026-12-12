@@ -13,6 +13,7 @@ import { reviewsQuery, uploadImage } from "@/lib/products";
 import { submitReview } from "@/lib/orders.functions";
 import type { Product } from "@/lib/types";
 import { StarRating } from "./StarRating";
+import { isSafeHttpsImageUrl } from "@/lib/safe-validation";
 
 export function Reviews({ product }: { product: Product }) {
   const { data: reviews = [] } = useQuery(reviewsQuery(product.id));
@@ -103,7 +104,7 @@ export function Reviews({ product }: { product: Product }) {
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-champagne/85">
                 {r.comment}
               </p>
-              {r.review_image && (
+              {r.review_image && isSafeHttpsImageUrl(r.review_image) && (
                 <img
                   src={r.review_image}
                   alt={`Drape photo from ${r.reviewer_name}`}
