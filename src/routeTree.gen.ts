@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as EverydayRouteImport } from './routes/everyday'
 import { Route as HeritageRouteImport } from './routes/heritage'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoyalCoutureRouteImport } from './routes/royal-couture'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
@@ -50,6 +51,11 @@ const EverydayRoute = EverydayRouteImport.update({
 const HeritageRoute = HeritageRouteImport.update({
   id: '/heritage',
   path: '/heritage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoyalCoutureRoute = RoyalCoutureRouteImport.update({
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/reset-password'
     | '/royal-couture'
     | '/track-order'
     | '/order/$id'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/reset-password'
     | '/royal-couture'
     | '/track-order'
     | '/order/$id'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/everyday'
     | '/heritage'
+    | '/reset-password'
     | '/royal-couture'
     | '/track-order'
     | '/order/$id'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   EverydayRoute: typeof EverydayRoute
   HeritageRoute: typeof HeritageRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RoyalCoutureRoute: typeof RoyalCoutureRoute
   TrackOrderRoute: typeof TrackOrderRoute
   OrderIdRoute: typeof OrderIdRoute
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/heritage'
       fullPath: '/heritage'
       preLoaderRoute: typeof HeritageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/royal-couture': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   EverydayRoute: EverydayRoute,
   HeritageRoute: HeritageRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RoyalCoutureRoute: RoyalCoutureRoute,
   TrackOrderRoute: TrackOrderRoute,
   OrderIdRoute: OrderIdRoute,

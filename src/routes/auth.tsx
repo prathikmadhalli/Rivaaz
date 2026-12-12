@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertCircle, CheckCircle2, Info, Mail, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Info, Mail, ShieldAlert } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +65,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { redirect } = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"in" | "up" | "forgot">("in");
+  const [resetSentEmail, setResetSentEmail] = useState<string | null>(null);
 
   // Core fields
   const [name, setName] = useState("");
@@ -206,15 +207,46 @@ function AuthPage() {
               </Button>
             </div>
           </div>
+        ) : resetSentEmail ? (
+          <div className="border border-hairline bg-espresso/60 p-6 md:p-8">
+            <div className="flex items-center gap-3 text-amber">
+              <CheckCircle2 className="h-7 w-7 stroke-[1.5]" />
+              <h1 className="font-display text-3xl text-champagne">Check your email</h1>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-champagne/85">
+              If an account exists for <strong className="text-ivory">{resetSentEmail}</strong>, a
+              password recovery link has been sent. Links expire automatically and can only be used
+              once.
+            </p>
+            <div className="mt-6 flex flex-col gap-3">
+              <Button
+                type="button"
+                variant="gold"
+                size="xl"
+                onClick={() => {
+                  setResetSentEmail(null);
+                  setMode("in");
+                }}
+              >
+                Back to Sign in
+              </Button>
+            </div>
+          </div>
         ) : (
           <>
             <h1 className="display-title text-4xl text-champagne md:text-5xl">
-              {mode === "in" ? "Welcome back" : "Create your account"}
+              {mode === "in"
+                ? "Welcome back"
+                : mode === "forgot"
+                  ? "Reset password"
+                  : "Create your account"}
             </h1>
             <p className="mt-2 text-sm text-champagne/80">
               {mode === "in"
                 ? "Sign in to track orders, manage saved drapes, and access exclusive previews."
-                : "Join Rivaaz (रिवाज़) for bespoke saree curation, member rewards, and seamless checkout."}
+                : mode === "forgot"
+                  ? "Enter your registered email address and we'll send a single-use recovery link."
+                  : "Join Rivaaz (रिवाज़) for bespoke saree curation, member rewards, and seamless checkout."}
             </p>
 
             <form
@@ -223,6 +255,19 @@ function AuthPage() {
                 e.preventDefault();
                 setBusy(true);
                 try {
+                  if (mode === "forgot") {
+                    const cleanEmail = email.trim().toLowerCase();
+                    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                      redirectTo: `${window.location.origin}/reset-password`,
+                    });
+                    // Only surface rate-limit errors; avoid disclosing whether an email is registered.
+                    if (error && (error as { status?: number }).status === 429) {
+                      throw error;
+                    }
+                    setResetSentEmail(cleanEmail);
+                    return;
+                  }
+
                   if (mode === "in") {
                     const { error } = await supabase.auth.signInWithPassword({
                       email: email.trim().toLowerCase(),
@@ -446,24 +491,40 @@ function AuthPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="auth-password" className="micro text-champagne/80">
-                  Password * {mode === "up" && "(min 8 characters)"}
-                </label>
-                <Input
-                  id="auth-password"
-                  name="password"
-                  type="password"
-                  aria-label="Password"
-                  autoComplete={mode === "in" ? "current-password" : "new-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  minLength={8}
-                  className="rounded-none border-hairline bg-transparent"
-                />
-              </div>
+              {mode !== "forgot" && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="auth-password" className="micro text-champagne/80">
+                      Password * {mode === "up" && "(min 8 characters)"}
+                    </label>
+                    {mode === "in" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("forgot");
+                          setResetSentEmail(null);
+                        }}
+                        className="micro-xs inline-flex min-h-11 items-center px-1 text-amber underline-offset-4 hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <Input
+                    id="auth-password"
+                    name="password"
+                    type="password"
+                    aria-label="Password"
+                    autoComplete={mode === "in" ? "current-password" : "new-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    minLength={8}
+                    className="rounded-none border-hairline bg-transparent"
+                  />
+                </div>
+              )}
 
               <Button
                 type="submit"
@@ -475,32 +536,40 @@ function AuthPage() {
                 {busy
                   ? mode === "in"
                     ? "Signing in…"
-                    : "Creating account…"
+                    : mode === "forgot"
+                      ? "Sending link…"
+                      : "Creating account…"
                   : mode === "in"
                     ? "Sign in"
-                    : "Complete Registration"}
+                    : mode === "forgot"
+                      ? "Send reset link"
+                      : "Complete Registration"}
               </Button>
             </form>
 
-            <div className="relative my-6 flex items-center justify-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-hairline" />
-              </div>
-              <span className="relative bg-background px-4 font-sans text-xs uppercase tracking-widest text-champagne/80">
-                Or
-              </span>
-            </div>
+            {mode !== "forgot" && (
+              <>
+                <div className="relative my-6 flex items-center justify-center">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-hairline" />
+                  </div>
+                  <span className="relative bg-background px-4 font-sans text-xs uppercase tracking-widest text-champagne/80">
+                    Or
+                  </span>
+                </div>
 
-            <Button
-              type="button"
-              variant="hairline"
-              size="xl"
-              disabled={busy}
-              className="w-full"
-              onClick={handleGoogleSignIn}
-            >
-              Continue with Google
-            </Button>
+                <Button
+                  type="button"
+                  variant="hairline"
+                  size="xl"
+                  disabled={busy}
+                  className="w-full"
+                  onClick={handleGoogleSignIn}
+                >
+                  Continue with Google
+                </Button>
+              </>
+            )}
 
             <div className="mt-8 flex justify-center">
               <button
@@ -509,9 +578,14 @@ function AuthPage() {
                 onClick={() => {
                   setMode(mode === "in" ? "up" : "in");
                   setEmailConfirmationPending(false);
+                  setResetSentEmail(null);
                 }}
               >
-                {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
+                {mode === "in"
+                  ? "New here? Create an account"
+                  : mode === "forgot"
+                    ? "Back to Sign in"
+                    : "Already have an account? Sign in"}
               </button>
             </div>
           </>
