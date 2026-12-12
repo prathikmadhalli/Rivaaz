@@ -9,19 +9,22 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
         const raw = await request.text();
         if (raw.length > 100_000) return new Response("Too large", { status: 413 });
 
-        const secret = process.env["RAZORPAY_WEBHOOK_SECRET"];
-        if (secret) {
-          const signature = request.headers.get("x-razorpay-signature");
-          if (!signature) {
-            return new Response("Missing signature", { status: 401 });
-          }
-          const { createHmac, timingSafeEqual } = await import("node:crypto");
-          const expected = createHmac("sha256", secret).update(raw).digest("hex");
-          const sigBuffer = Buffer.from(signature);
-          const expBuffer = Buffer.from(expected);
-          if (sigBuffer.length !== expBuffer.length || !timingSafeEqual(sigBuffer, expBuffer)) {
-            return new Response("Invalid signature", { status: 401 });
-          }
+        const secret = process.env["RAZORPAY_WEBHOOK_SECRET"]?.trim();
+        if (!secret) {
+          console.error("Razorpay webhook rejected: RAZORPAY_WEBHOOK_SECRET is not configured");
+          return new Response("Webhook verification not configured", { status: 503 });
+        }
+
+        const signature = request.headers.get("x-razorpay-signature")?.trim();
+        if (!signature) {
+          return new Response("Missing signature", { status: 401 });
+        }
+        const { createHmac, timingSafeEqual } = await import("node:crypto");
+        const expected = createHmac("sha256", secret).update(raw).digest("hex");
+        const sigBuffer = Buffer.from(signature);
+        const expBuffer = Buffer.from(expected);
+        if (sigBuffer.length !== expBuffer.length || !timingSafeEqual(sigBuffer, expBuffer)) {
+          return new Response("Invalid signature", { status: 401 });
         }
 
         let event: {
