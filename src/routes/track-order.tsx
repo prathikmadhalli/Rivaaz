@@ -144,7 +144,7 @@ function TrackOrderPage() {
                 id="track-contact"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="Phone number or email used at checkout"
+                placeholder="Full phone number or email used at checkout"
                 required={!user}
                 className="rounded-none border-hairline bg-transparent"
               />
