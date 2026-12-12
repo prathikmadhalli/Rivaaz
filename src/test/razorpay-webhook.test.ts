@@ -2,9 +2,12 @@ import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Route } from "@/routes/api/public/razorpay-webhook";
 
-const mockConfirmGatewayOrder = vi.fn(async () => ({ found: true, paid: true }));
+const mockConfirmGatewayOrder = vi.fn(async (_gatewayOrderId: string) => ({
+  found: true,
+  paid: true,
+}));
 vi.mock("@/lib/razorpay.server", () => ({
-  confirmGatewayOrder: (...args: unknown[]) => mockConfirmGatewayOrder(...args),
+  confirmGatewayOrder: (id: string) => mockConfirmGatewayOrder(id),
 }));
 
 type PostHandler = (ctx: { request: Request }) => Promise<Response>;
