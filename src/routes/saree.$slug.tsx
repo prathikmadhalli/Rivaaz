@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BadgeCheck, Clock, Heart, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, Clock, Heart, MapPin } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { ZoomImage } from "@/components/site/ZoomImage";
 import { Reviews } from "@/components/site/Reviews";
@@ -186,13 +186,10 @@ function ProductPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 border border-amber/40 bg-espresso-deep/70 px-3.5 py-2.5 text-xs text-champagne">
-              <Sparkles className="h-4 w-4 shrink-0 text-amber" />
-              <span>
-                Atelier Privilege: Use code{" "}
-                <strong className="font-mono text-amber">WELCOME10</strong> for 10% off at checkout
-                (Save {formatINR(Math.floor(product.price_inr * 0.1))})
-              </span>
+            <div className="border border-hairline px-3.5 py-2.5 text-xs text-champagne">
+              Atelier Privilege: Use code{" "}
+              <strong className="font-mono text-amber">WELCOME10</strong> for 10% off at checkout
+              (Save {formatINR(Math.floor(product.price_inr * 0.1))})
             </div>
             <p className="max-w-lg text-sm leading-relaxed text-champagne/80">
               {product.description}
