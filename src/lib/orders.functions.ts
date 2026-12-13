@@ -64,8 +64,8 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => parseOrSanitize(orderSchema, input))
   .handler(async ({ data, context }) => {
-    const { checkRateLimit } = await import("./rate-limit.server");
-    const limit = checkRateLimit(`order:create:${context.userId}`, 10, 10 * 60 * 1000);
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`order:create:${context.userId}`, 10, 10 * 60 * 1000);
     if (!limit.allowed) {
       throw new Error(FRIENDLY["RATE_LIMITED"]);
     }
@@ -208,6 +208,10 @@ export const confirmPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
   .handler(async ({ data, context }) => {
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`payment:confirm:${context.userId}`, 30, 10 * 60 * 1000);
+    if (!limit.allowed) return { ok: false as const, paid: false };
+
     // RLS-scoped read: only the order's owner (or the store owner) gets a row back.
     const { data: own } = await context.supabase
       .from("orders")
@@ -294,8 +298,8 @@ export const uploadReviewImage = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data, context }) => {
-    const { checkRateLimit } = await import("./rate-limit.server");
-    const limit = checkRateLimit(`review:upload:${context.userId}`, 10, 10 * 60 * 1000);
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`review:upload:${context.userId}`, 10, 10 * 60 * 1000);
     if (!limit.allowed) {
       return { ok: false as const, error: "Too many uploads. Please wait a few minutes." };
     }
@@ -346,8 +350,8 @@ export const submitReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => parseOrSanitize(reviewInputSchema, input))
   .handler(async ({ data, context }) => {
-    const { checkRateLimit } = await import("./rate-limit.server");
-    const limit = checkRateLimit(`review:submit:${context.userId}`, 10, 10 * 60 * 1000);
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`review:submit:${context.userId}`, 10, 10 * 60 * 1000);
     if (!limit.allowed) {
       throw new Error("Too many review submissions. Please wait a few minutes.");
     }
@@ -378,6 +382,11 @@ export const resumePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
   .handler(async ({ data, context }) => {
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`payment:resume:${context.userId}`, 20, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return { ok: false as const, error: "Too many payment attempts. Please wait a few minutes." };
+    }
     const { razorpayEnv } = await import("./razorpay.server");
     const env = razorpayEnv();
     const keyId = env.keyId;
@@ -431,8 +440,8 @@ export const cancelOrder = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data, context }) => {
-    const { checkRateLimit } = await import("./rate-limit.server");
-    const limit = checkRateLimit(`order:cancel:${context.userId}`, 15, 10 * 60 * 1000);
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`order:cancel:${context.userId}`, 15, 10 * 60 * 1000);
     if (!limit.allowed) {
       return { ok: false as const, error: "Too many attempts. Please wait a few minutes." };
     }
@@ -555,8 +564,8 @@ export const requestReturn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data, context }) => {
-    const { checkRateLimit } = await import("./rate-limit.server");
-    const limit = checkRateLimit(`order:return:${context.userId}`, 15, 10 * 60 * 1000);
+    const { checkDistributedRateLimit } = await import("./rate-limit.server");
+    const limit = await checkDistributedRateLimit(`order:return:${context.userId}`, 15, 10 * 60 * 1000);
     if (!limit.allowed) {
       return { ok: false as const, error: "Too many return requests. Please wait a few minutes." };
     }

@@ -383,6 +383,14 @@ export type Database = {
           percent_off: number;
         }[];
       };
+      consume_rate_limit: {
+        Args: { _key: string; _max_requests: number; _window_ms: number };
+        Returns: {
+          allowed: boolean;
+          remaining: number;
+          retry_after_seconds: number;
+        }[];
+      };
       has_delivered_purchase: {
         Args: { _order_id: string; _product_id: string; _user_id: string };
         Returns: boolean;

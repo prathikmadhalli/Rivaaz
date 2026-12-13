@@ -35,6 +35,15 @@ const INDIAN_STATES = [
   "Other State / UT",
 ] as const;
 
+function formatAuthError(err: unknown, fallback: string): string {
+  const status = (err as { status?: number } | null)?.status;
+  const msg = err instanceof Error ? err.message : "";
+  if (status === 429 || /rate limit|too many requests/i.test(msg)) {
+    return "Too many attempts. Please wait a few minutes before trying again.";
+  }
+  return msg || fallback;
+}
+
 const WARDROBE_PREFERENCES = [
   { value: "everyday", label: "Everyday Handlooms & Cottons" },
   { value: "royal", label: "Royal Bridal & Heirloom Silk" },
@@ -103,7 +112,7 @@ function AuthPage() {
       if (error) throw error;
       toast.success("Confirmation link resent! Please check your inbox and spam folder.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to resend confirmation email.");
+      toast.error(formatAuthError(err, "Failed to resend confirmation email."));
     } finally {
       setResending(false);
     }
@@ -176,10 +185,8 @@ function AuthPage() {
                 1. Please check your <strong>Spam / Promotions</strong> folder.
               </p>
               <p>
-                2. If testing in development without a dedicated SMTP server: in your{" "}
-                <strong>Supabase Dashboard</strong>, navigate to{" "}
-                <strong>Authentication &gt; Providers &gt; Email</strong> and toggle off{" "}
-                <strong>Confirm email</strong> to allow immediate sign-ins.
+                2. Verification emails can take 1–2 minutes to arrive. Wait a moment and click{" "}
+                <strong>Resend confirmation email</strong> below if needed.
               </p>
             </div>
 
@@ -261,7 +268,11 @@ function AuthPage() {
                       redirectTo: `${window.location.origin}/reset-password`,
                     });
                     // Only surface rate-limit errors; avoid disclosing whether an email is registered.
-                    if (error && (error as { status?: number }).status === 429) {
+                    if (
+                      error &&
+                      ((error as { status?: number }).status === 429 ||
+                        /rate limit|too many requests/i.test(error.message ?? ""))
+                    ) {
                       throw error;
                     }
                     setResetSentEmail(cleanEmail);
@@ -329,7 +340,7 @@ function AuthPage() {
                     }
                   }
                 } catch (err) {
-                  toast.error(err instanceof Error ? err.message : "Something went wrong.");
+                  toast.error(formatAuthError(err, "Something went wrong."));
                 } finally {
                   setBusy(false);
                 }

@@ -1,4 +1,4 @@
-import { checkRateLimit } from "./rate-limit.server";
+import { checkDistributedRateLimit, type ConsumeRateLimitRpc } from "./rate-limit.server";
 import type { TrackedOrderSummary } from "./orders.functions";
 
 export const UNIFORM_TRACKING_ERROR =
@@ -72,14 +72,15 @@ export async function performTrackingLookup(params: {
   contact: string;
   clientId: string;
   fetchOrderByExactNumber: (orderNumber: string) => Promise<RawTrackedOrderRow | null>;
-  now?: number;
+  now?: number | undefined;
+  consumeRpc?: ConsumeRateLimitRpc | undefined;
 }): Promise<{ ok: true; order: TrackedOrderSummary } | { ok: false; error: string }> {
-  const now = params.now ?? Date.now();
-  const ipLimit = checkRateLimit(
+  const now = params.now;
+  const ipLimit = await checkDistributedRateLimit(
     `track:ip:${params.clientId}`,
     TRACKING_MAX_PER_IP,
     TRACKING_WINDOW_MS,
-    now,
+    { now, consumeRpc: params.consumeRpc },
   );
   if (!ipLimit.allowed) {
     return { ok: false, error: TRACKING_RATE_LIMIT_ERROR };
@@ -87,11 +88,11 @@ export async function performTrackingLookup(params: {
 
   const normalizedNumber = normalizeOrderNumber(params.orderNumber);
   const orderBucketKey = `track:ord:${params.clientId}:${normalizedNumber ?? "invalid"}`;
-  const orderLimit = checkRateLimit(
+  const orderLimit = await checkDistributedRateLimit(
     orderBucketKey,
     TRACKING_MAX_PER_ORDER,
     TRACKING_WINDOW_MS,
-    now,
+    { now, consumeRpc: params.consumeRpc },
   );
   if (!orderLimit.allowed) {
     return { ok: false, error: TRACKING_RATE_LIMIT_ERROR };

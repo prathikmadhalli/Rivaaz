@@ -62,6 +62,87 @@ export function getClientIdentifier(
   return fallback;
 }
 
+export type ConsumeRateLimitRow = {
+  allowed: boolean;
+  remaining: number;
+  retry_after_seconds: number;
+};
+
+export type ConsumeRateLimitRpc = (
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+) => Promise<ConsumeRateLimitRow | ConsumeRateLimitRow[] | null>;
+
+/**
+ * Shared rate limiter for edge runtimes (Cloudflare Workers).
+ * Uses isolate memory as a fast local pre-filter, then enforces an atomic global quota in
+ * Supabase PostgreSQL (`consume_rate_limit`) so separate isolates share one counter.
+ */
+export async function checkDistributedRateLimit(
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+  options?: { now?: number | undefined; consumeRpc?: ConsumeRateLimitRpc | undefined },
+): Promise<RateLimitResult> {
+  const local = checkRateLimit(key, maxRequests, windowMs, options?.now);
+  if (!local.allowed) {
+    return local;
+  }
+
+  // Deterministic unit tests pass an explicit `now` timestamp or run in Vitest without RPC mocks.
+  const isVitest = process.env["VITEST"] === "true";
+  if (options?.now !== undefined || (isVitest && !options?.consumeRpc)) {
+    return local;
+  }
+
+  try {
+    const raw = options?.consumeRpc
+      ? await options.consumeRpc(key, maxRequests, windowMs)
+      : await callSupabaseRateLimitRpc(key, maxRequests, windowMs);
+
+    const row = Array.isArray(raw) ? raw[0] : raw;
+    if (!row || typeof row.allowed !== "boolean") {
+      return local;
+    }
+
+    if (!row.allowed) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.trunc(Number(row.retry_after_seconds ?? 1))),
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.min(local.remaining, Math.max(0, Math.trunc(Number(row.remaining ?? 0)))),
+    };
+  } catch (err) {
+    console.warn(
+      "Distributed rate limit unavailable, using isolate fallback:",
+      err instanceof Error ? err.message : err,
+    );
+    return local;
+  }
+}
+
+async function callSupabaseRateLimitRpc(
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+): Promise<ConsumeRateLimitRow[] | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("consume_rate_limit", {
+    _key: key,
+    _max_requests: maxRequests,
+    _window_ms: windowMs,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? null;
+}
+
 /** Clears internal rate-limit state during automated unit tests. */
 export function resetRateLimitsForTest(): void {
   buckets.clear();
