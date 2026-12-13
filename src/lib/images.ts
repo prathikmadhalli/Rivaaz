@@ -45,3 +45,54 @@ export function resolveImage(links: Map<string, string>, value: string | null | 
   if (!v) return "";
   return isStoragePath(v) ? (links.get(v) ?? "") : v;
 }
+
+const LOCAL_SAREE_WIDTHS = new Map<string, number>([
+  ["/images/sarees/banarasi-kadhua-amber.jpg", 1024],
+  ["/images/sarees/bridal-zardozi-rani.jpg", 1024],
+  ["/images/sarees/chanderi-dawn.jpg", 1024],
+  ["/images/sarees/chiffon-sand-ripple.jpg", 1024],
+  ["/images/sarees/georgette-sienna.jpg", 1024],
+  ["/images/sarees/kanjeevaram-temple-gold.jpg", 1024],
+  ["/images/sarees/linen-terracotta.jpg", 1024],
+  ["/images/sarees/mulmul-morning.jpg", 1024],
+  ["/images/sarees/mysore-silk-everyday.jpg", 864],
+  ["/images/sarees/mysore-silk-royal.jpg", 864],
+  ["/images/sarees/paithani-saffron-peacock.jpg", 1024],
+  ["/images/sarees/tissue-kanjeevaram-champagne.jpg", 1024],
+  ["/images/sarees/weave-macro-cotton.jpg", 816],
+  ["/images/sarees/zari-macro-gold.jpg", 816],
+]);
+
+export interface LocalModernImageSources {
+  fullWidth: number;
+  avifSrcSet: string;
+  webpSrcSet: string;
+  webpFull: string;
+  avifFull: string;
+}
+
+/**
+ * Returns modern AVIF and WebP responsive source sets when `src` points to a bundled local
+ * catalog photo under `/images/sarees/`. Signed Supabase storage URLs and custom uploads return null.
+ */
+export function getLocalModernImageSources(
+  src: string | null | undefined,
+): LocalModernImageSources | null {
+  const clean = src?.trim() ?? "";
+  const fullWidth = LOCAL_SAREE_WIDTHS.get(clean);
+  if (!fullWidth) return null;
+  const stem = clean.slice(0, -4);
+  return {
+    fullWidth,
+    avifSrcSet: `${stem}-640w.avif 640w, ${stem}.avif ${fullWidth}w`,
+    webpSrcSet: `${stem}-640w.webp 640w, ${stem}.webp ${fullWidth}w`,
+    webpFull: `${stem}.webp`,
+    avifFull: `${stem}.avif`,
+  };
+}
+
+/** Prefers crisp full-resolution WebP for CSS backgrounds when the catalog photo is bundled locally. */
+export function preferredModernImageUrl(src: string | null | undefined): string {
+  const clean = src?.trim() ?? "";
+  return getLocalModernImageSources(clean)?.webpFull ?? clean;
+}

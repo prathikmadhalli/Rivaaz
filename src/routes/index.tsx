@@ -7,6 +7,8 @@ import { Collection } from "@/components/site/Collection";
 import { SectionHeading } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { productsQuery } from "@/lib/products";
+import heritageAvif from "@/assets/heritage-loom.avif";
+import heritageWebp from "@/assets/heritage-loom.webp";
 import heritageImg from "@/assets/heritage-loom.jpg";
 
 export const Route = createFileRoute("/")({
@@ -76,14 +78,19 @@ function Index() {
         </section>
 
         <section className="relative overflow-hidden">
-          <img
-            src={heritageImg}
-            alt="A master weaver threading gold zari on a wooden handloom"
-            loading="lazy"
-            width={1536}
-            height={1024}
-            className="h-[70vh] w-full object-cover"
-          />
+          <picture className="contents">
+            <source type="image/avif" srcSet={heritageAvif} />
+            <source type="image/webp" srcSet={heritageWebp} />
+            <img
+              src={heritageImg}
+              alt="A master weaver threading gold zari on a wooden handloom"
+              loading="lazy"
+              decoding="async"
+              width={1536}
+              height={1024}
+              className="h-[70vh] w-full object-cover"
+            />
+          </picture>
           <div className="absolute inset-0 bg-fade-left" />
           <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-center px-5 md:px-10">
             <div className="max-w-md">

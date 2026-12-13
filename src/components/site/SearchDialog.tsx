@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { productsQuery } from "@/lib/products";
 import { formatINR } from "@/lib/pricing";
+import { SareeImage } from "./SareeImage";
 
 export function SearchDialog({
   open,
@@ -44,7 +45,15 @@ export function SearchDialog({
                 onClick={() => onOpenChange(false)}
                 className="flex items-center gap-4 rounded-sm p-3 transition-colors hover:bg-champagne/5"
               >
-                <img src={p.images[0]} alt="" className="h-16 w-12 object-cover" loading="lazy" />
+                <SareeImage
+                  src={p.images[0]}
+                  alt=""
+                  sizes="48px"
+                  width={1024}
+                  height={1280}
+                  className="h-16 w-12 object-cover"
+                  loading="lazy"
+                />
                 <div className="flex-1">
                   <p className="font-display text-lg">{p.title}</p>
                   <p className="micro-xs text-champagne/80">{p.fabric_type}</p>

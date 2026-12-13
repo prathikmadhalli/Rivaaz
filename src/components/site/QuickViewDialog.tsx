@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
+import { SareeImage } from "./SareeImage";
 import { RatingBadge } from "./StarRating";
 
 export function QuickViewDialog({
@@ -19,9 +20,13 @@ export function QuickViewDialog({
       <DialogContent className="surface-espresso max-w-3xl gap-0 border-hairline p-0 text-champagne">
         {product && (
           <div className="grid md:grid-cols-2">
-            <img
+            <SareeImage
               src={product.images[0]}
               alt={product.title}
+              sizes="(max-width: 767px) 92vw, 384px"
+              width={1024}
+              height={1280}
+              fetchPriority="low"
               className="aspect-[4/5] h-full w-full object-cover"
             />
             <div className="flex flex-col gap-4 p-7">

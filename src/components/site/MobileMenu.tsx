@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
 import { useAuth } from "@/lib/auth";
 import { NAV_LINKS } from "./Header";
+import { RivaazLogo } from "./SareeImage";
 
 export function MobileMenu({
   open,
@@ -21,11 +21,7 @@ export function MobileMenu({
       >
         <SheetHeader>
           <SheetTitle className="flex items-center font-display text-champagne">
-            <img
-              src={rivaazLogo}
-              alt="रिवाज़"
-              className="h-10 w-auto object-contain drop-shadow-[0_2px_10px_rgba(244,217,160,0.2)]"
-            />
+            <RivaazLogo className="h-10 w-auto object-contain drop-shadow-[0_2px_10px_rgba(244,217,160,0.2)]" />
           </SheetTitle>
         </SheetHeader>
         <nav className="mt-10 flex flex-col gap-3" aria-label="Menu">

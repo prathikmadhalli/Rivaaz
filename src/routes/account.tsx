@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
+import { SareeImage } from "@/components/site/SareeImage";
 import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -563,10 +564,14 @@ function AccountPage() {
                             .slice(0, 3)
                             .map((it) =>
                               it.product_image ? (
-                                <img
+                                <SareeImage
                                   key={it.id}
                                   src={it.product_image}
                                   alt={it.product_title || "Saree item"}
+                                  sizes="48px"
+                                  width={1024}
+                                  height={1280}
+                                  loading="lazy"
                                   className="h-16 w-12 border border-espresso object-cover"
                                 />
                               ) : null,

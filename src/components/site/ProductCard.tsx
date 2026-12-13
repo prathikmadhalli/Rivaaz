@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { formatINR } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
+import { SareeImage } from "./SareeImage";
 import { RatingBadge } from "./StarRating";
 
 export function ProductCard({
@@ -43,7 +44,7 @@ export function ProductCard({
     >
       <div className="relative aspect-[4/5] overflow-hidden">
         <Link to="/saree/$slug" params={{ slug: product.slug }} aria-label={product.title}>
-          <img
+          <SareeImage
             src={product.images[0]}
             alt={product.title}
             loading="lazy"

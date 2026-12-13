@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
+import heritageAvif from "@/assets/heritage-loom.avif";
+import heritageWebp from "@/assets/heritage-loom.webp";
 import heritageImg from "@/assets/heritage-loom.jpg";
 
 export const Route = createFileRoute("/heritage")({
@@ -51,13 +53,20 @@ function HeritagePage() {
   return (
     <PageShell>
       <section className="relative">
-        <img
-          src={heritageImg}
-          alt="Master weaver at a wooden handloom"
-          width={1536}
-          height={1024}
-          className="h-[60vh] w-full object-cover"
-        />
+        <picture className="contents">
+          <source type="image/avif" srcSet={heritageAvif} />
+          <source type="image/webp" srcSet={heritageWebp} />
+          <img
+            src={heritageImg}
+            alt="Master weaver at a wooden handloom"
+            width={1536}
+            height={1024}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="h-[60vh] w-full object-cover"
+          />
+        </picture>
         <div className="absolute inset-0 bg-fade-left" />
         <div className="absolute inset-0 mx-auto flex max-w-[1440px] items-end px-5 pb-14 md:px-10">
           <div>

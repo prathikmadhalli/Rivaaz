@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
+import { SareeImage } from "@/components/site/SareeImage";
 import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -698,9 +699,13 @@ function CheckoutPage() {
           <ul className="mt-5 flex flex-col gap-4">
             {items.map(({ line, product }) => (
               <li key={product.id} className="flex gap-3">
-                <img
+                <SareeImage
                   src={product.images[0]}
                   alt={product.title}
+                  sizes="64px"
+                  width={1024}
+                  height={1280}
+                  loading="lazy"
                   className="h-20 w-16 shrink-0 object-cover"
                 />
                 <div className="flex flex-1 flex-col text-sm">

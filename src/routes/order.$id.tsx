@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
+import { SareeImage } from "@/components/site/SareeImage";
 import { OrderTracker } from "@/components/site/OrderTracker";
 import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
@@ -328,9 +329,13 @@ function OrderPage() {
                 <td className="py-4">
                   <div className="flex items-center gap-3">
                     {it.product_image && (
-                      <img
+                      <SareeImage
                         src={it.product_image}
                         alt=""
+                        sizes="44px"
+                        width={1024}
+                        height={1280}
+                        loading="lazy"
                         className="h-14 w-11 object-cover print:hidden"
                       />
                     )}

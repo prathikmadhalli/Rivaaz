@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { useWishlist } from "@/lib/wishlist";
 import { SearchDialog } from "./SearchDialog";
 import { MobileMenu } from "./MobileMenu";
+import { RivaazLogo } from "./SareeImage";
 
 export const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -104,11 +104,7 @@ export function Header({ overlay = false, royal = false }: { overlay?: boolean; 
             className="flex min-h-11 items-center text-champagne"
             aria-label="Rivaaz home"
           >
-            <img
-              src={rivaazLogo}
-              alt="रिवाज़"
-              className="h-10 sm:h-11 md:h-10 lg:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
-            />
+            <RivaazLogo className="h-10 sm:h-11 md:h-10 lg:h-12 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]" />
           </Link>
           <ul className="hidden items-center gap-4 md:flex lg:gap-7 xl:gap-8">
             {NAV_LINKS.map((l) => (

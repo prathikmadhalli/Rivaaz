@@ -15,6 +15,7 @@ import { useCart } from "@/lib/cart";
 import { productsQuery } from "@/lib/products";
 import { FREE_SHIPPING_THRESHOLD, formatINR, priceBreakdown } from "@/lib/pricing";
 import { useCoupon } from "@/lib/coupon";
+import { SareeImage } from "./SareeImage";
 
 export function CartDrawer() {
   const { lines, open, setOpen, setQty, remove } = useCart();
@@ -73,9 +74,13 @@ export function CartDrawer() {
                         onClick={() => setOpen(false)}
                         className="block aspect-[4/5] w-24 shrink-0 overflow-hidden border border-hairline/70 bg-espresso-deep/60"
                       >
-                        <img
+                        <SareeImage
                           src={p.images[0]}
                           alt={p.title}
+                          sizes="96px"
+                          loading="lazy"
+                          width={1024}
+                          height={1280}
                           className="h-full w-full object-contain object-center"
                         />
                       </Link>

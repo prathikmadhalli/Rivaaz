@@ -1,8 +1,11 @@
 import { useState, type MouseEvent } from "react";
+import { preferredModernImageUrl } from "@/lib/images";
+import { SareeImage } from "./SareeImage";
 
 /** Hover (or tap) to inspect weave and zari details at 2.5x. */
 export function ZoomImage({ src, alt }: { src: string; alt: string }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const zoomSrc = preferredModernImageUrl(src);
   const onMove = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     setPos({
@@ -17,12 +20,21 @@ export function ZoomImage({ src, alt }: { src: string; alt: string }) {
       onMouseLeave={() => setPos(null)}
       onClick={(e) => (pos ? setPos(null) : onMove(e))}
     >
-      <img src={src} alt={alt} className="h-full w-full object-cover" width={1024} height={1280} />
+      <SareeImage
+        src={src}
+        alt={alt}
+        sizes="(max-width: 1023px) 92vw, 48vw"
+        loading="eager"
+        fetchPriority="high"
+        className="h-full w-full object-cover"
+        width={1024}
+        height={1280}
+      />
       {pos && (
         <div
           className="pointer-events-none absolute inset-0 bg-no-repeat"
           style={{
-            backgroundImage: `url(${src})`,
+            backgroundImage: `url(${zoomSrc})`,
             backgroundSize: "250%",
             backgroundPosition: `${pos.x}% ${pos.y}%`,
           }}

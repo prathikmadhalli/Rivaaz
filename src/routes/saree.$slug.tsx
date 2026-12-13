@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { BadgeCheck, Clock, Heart, MapPin } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
+import { SareeImage } from "@/components/site/SareeImage";
 import { ZoomImage } from "@/components/site/ZoomImage";
 import { Reviews } from "@/components/site/Reviews";
 import { RatingBadge } from "@/components/site/StarRating";
@@ -126,7 +127,15 @@ function ProductPage() {
                       : "border-hairline opacity-70 hover:opacity-100")
                   }
                 >
-                  <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  <SareeImage
+                    src={src}
+                    alt=""
+                    sizes="80px"
+                    width={1024}
+                    height={1280}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
                 </button>
               ))}
             </div>

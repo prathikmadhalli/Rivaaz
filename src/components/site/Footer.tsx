@@ -1,16 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
+import { RivaazLogo } from "./SareeImage";
 
 export function Footer() {
   return (
     <footer className="surface-espresso border-t border-hairline text-champagne">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-4 md:px-10">
         <div className="md:col-span-2">
-          <img
-            src={rivaazLogo}
-            alt="रिवाज़"
-            className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_2px_16px_rgba(244,217,160,0.2)]"
-          />
+          <RivaazLogo className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_2px_16px_rgba(244,217,160,0.2)]" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-champagne/80">
             Handpicked handloom sarees from India's weaving clusters — everyday drapes and heirloom
             couture, chosen one at a time.

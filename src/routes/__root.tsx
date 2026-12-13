@@ -22,7 +22,7 @@ import { PageShell } from "@/components/site/PageShell";
 import { WhatsAppConcierge } from "@/components/site/WhatsAppConcierge";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import rivaazLogo from "@/assets/rivaaz-opt1-cutout.png";
+import { RivaazLogo } from "@/components/site/SareeImage";
 
 function NotFoundComponent() {
   return (
@@ -59,11 +59,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       <header className="surface-espresso border-b border-hairline">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
           <a href="/" className="flex min-h-11 items-center" aria-label="Rivaaz home">
-            <img
-              src={rivaazLogo}
-              alt="रिवाज़"
-              className="h-11 w-auto object-contain drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]"
-            />
+            <RivaazLogo className="h-11 w-auto object-contain drop-shadow-[0_2px_12px_rgba(244,217,160,0.25)]" />
           </a>
         </div>
       </header>
