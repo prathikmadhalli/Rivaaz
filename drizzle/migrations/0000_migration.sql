@@ -385,7 +385,6 @@ begin
 end; $$;
 revoke execute on function public.place_order(uuid, jsonb, jsonb, jsonb, public.payment_method, text) from public, anon;
 grant execute on function public.place_order(uuid, jsonb, jsonb, jsonb, public.payment_method, text) to authenticated, service_role;
-grant execute on function public.record_payment(text, text, boolean) to authenticated, service_role;
 
 -- Gateway result (service role only, idempotent)
 create or replace function public.record_payment(_gateway_order_id text, _payment_id text, _success boolean)
