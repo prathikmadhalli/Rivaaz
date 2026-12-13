@@ -124,6 +124,17 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: var(--header-offset);
+    color-scheme: dark;
+    --scrollbar-thumb: oklch(0.64 0.075 74);
+    --scrollbar-track: var(--espresso-deep);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  @media (prefers-contrast: more) {
+    html,
+    .scrollbar-atelier {
+      --scrollbar-thumb: var(--champagne);
+      --scrollbar-track: var(--espresso-deep);
+    }
   }
   body {
     background-color: var(--color-background);
@@ -139,6 +150,28 @@
   textarea,
   select {
     color-scheme: dark;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  html,
+  .scrollbar-atelier {
+    scrollbar-width: auto;
+  }
+  html::-webkit-scrollbar,
+  .scrollbar-atelier::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track,
+  .scrollbar-atelier::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  html::-webkit-scrollbar-thumb,
+  .scrollbar-atelier::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
   }
 }
 
@@ -183,6 +216,13 @@
 }
 @utility surface-espresso {
   background-image: var(--gradient-espresso);
+}
+@utility scrollbar-atelier {
+  --scrollbar-thumb: oklch(0.64 0.075 74);
+  --scrollbar-track: var(--espresso-deep);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 @utility hairline {
   border: 1px solid var(--hairline);
