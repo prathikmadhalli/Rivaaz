@@ -114,4 +114,68 @@ describe("POST /api/public/razorpay-webhook (fail-closed verification)", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ignored: true });
   });
+
+  it("ignores refund lifecycle events cleanly without calling payment confirmation", async () => {
+    mockConfirmGatewayOrder.mockClear();
+    process.env["RAZORPAY_WEBHOOK_SECRET"] = "test_webhook_secret_123";
+    const handler = getPostHandler();
+    const body = JSON.stringify({
+      event: "refund.processed",
+      payload: { payment: { entity: { order_id: "order_REFUND123456" } } },
+    });
+    const sig = createHmac("sha256", "test_webhook_secret_123").update(body).digest("hex");
+
+    const res = await handler({
+      request: new Request("http://127.0.0.1/api/public/razorpay-webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-razorpay-signature": sig },
+        body,
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ignored: true });
+    expect(mockConfirmGatewayOrder).not.toHaveBeenCalled();
+  });
+
+  it("handles repeated payment.captured and order.paid webhooks and fails closed on gateway error", async () => {
+    mockConfirmGatewayOrder.mockClear();
+    process.env["RAZORPAY_WEBHOOK_SECRET"] = "test_webhook_secret_123";
+    const handler = getPostHandler();
+
+    for (const ev of ["payment.captured", "order.paid"]) {
+      const body = JSON.stringify({
+        event: ev,
+        payload:
+          ev === "payment.captured"
+            ? { payment: { entity: { order_id: "order_IDEMP123456" } } }
+            : { order: { entity: { id: "order_IDEMP123456" } } },
+      });
+      const sig = createHmac("sha256", "test_webhook_secret_123").update(body).digest("hex");
+      const res = await handler({
+        request: new Request("http://127.0.0.1/api/public/razorpay-webhook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-razorpay-signature": sig },
+          body,
+        }),
+      });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ received: true, known: true });
+    }
+    expect(mockConfirmGatewayOrder).toHaveBeenCalledTimes(2);
+
+    mockConfirmGatewayOrder.mockRejectedValueOnce(new Error("Gateway unconfigured"));
+    const body = JSON.stringify({
+      event: "payment.captured",
+      payload: { payment: { entity: { order_id: "order_UNCFG123456" } } },
+    });
+    const sig = createHmac("sha256", "test_webhook_secret_123").update(body).digest("hex");
+    const errRes = await handler({
+      request: new Request("http://127.0.0.1/api/public/razorpay-webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-razorpay-signature": sig },
+        body,
+      }),
+    });
+    expect(errRes.status).toBe(500);
+  });
 });

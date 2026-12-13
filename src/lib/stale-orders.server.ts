@@ -22,10 +22,15 @@ export async function runReleaseStaleOrders(): Promise<StaleOrdersResult> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { razorpayEnv, confirmGatewayOrder } = await import("@/lib/razorpay.server");
 
+  const env = razorpayEnv();
+  if (env.mode === "unconfigured") {
+    throw new StaleOrdersError("Payment gateway unavailable, retry later", 503);
+  }
+
   let checked = 0;
   let paid = 0;
 
-  if (razorpayEnv()) {
+  if (env.mode === "direct" || env.mode === "test") {
     const { data: pending, error } = await supabaseAdmin
       .from("orders")
       .select("gateway_order_id")

@@ -653,7 +653,7 @@ function CheckoutPage() {
             </div>
             <div className="flex flex-col gap-2" role="radiogroup" aria-label="Payment method">
               {METHODS.map((m) => {
-                const disabled = m.id === "cod" ? !cod : false;
+                const disabled = m.id === "cod" ? !cod : !online;
                 const active = method === m.id;
                 return (
                   <label
@@ -679,7 +679,11 @@ function CheckoutPage() {
                     <span className="flex flex-col">
                       <span className="text-sm text-champagne">{m.label}</span>
                       <span className="text-xs text-champagne/90">
-                        {m.id === "cod" && !cod ? "Not available for this order" : m.note}
+                        {m.id === "cod" && !cod
+                          ? "Not available for this order"
+                          : m.id !== "cod" && !online
+                            ? "Temporarily unavailable"
+                            : m.note}
                       </span>
                     </span>
                   </label>

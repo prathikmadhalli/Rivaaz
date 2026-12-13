@@ -26,6 +26,7 @@ export function decidePayment(
   payments: RzPayment[],
   expectedPaise: number,
 ): PaymentDecision {
+  if (!Number.isInteger(expectedPaise) || expectedPaise <= 0) return { kind: "pending" };
   if (order.currency !== "INR" || order.amount !== expectedPaise) return { kind: "pending" };
 
   const matches = (p: RzPayment) => p.currency === "INR" && p.amount === expectedPaise;

@@ -57,7 +57,7 @@ function friendlyError(message: string): string {
 export const getPaymentOptions = createServerFn({ method: "GET" }).handler(async () => {
   const { razorpayEnv } = await import("./razorpay.server");
   const env = razorpayEnv();
-  return { online: true, mode: env.mode };
+  return { online: env.mode !== "unconfigured", mode: env.mode };
 });
 
 export const createVerifiedOrder = createServerFn({ method: "POST" })
@@ -70,6 +70,16 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
       throw new Error(FRIENDLY["RATE_LIMITED"]);
     }
     const online = data.payment_method !== "cod";
+    const { razorpayEnv, razorpay } = await import("./razorpay.server");
+    const gatewayEnv = razorpayEnv();
+    if (online && gatewayEnv.mode === "unconfigured") {
+      console.error("Online checkout rejected: Razorpay credentials are missing.");
+      return {
+        ok: false as const,
+        error:
+          "Online payments are temporarily unavailable. Please try again shortly or choose Cash on Delivery.",
+      };
+    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Prices, stock, coupon, shipping and COD limits are all decided in the database.
@@ -129,8 +139,7 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
     if (!online)
       return { ok: true as const, orderId: placedOrder.id, razorpay: null, isTest: false };
 
-    const { razorpayEnv, razorpay } = await import("./razorpay.server");
-    const env = razorpayEnv();
+    const env = gatewayEnv;
     const keyId = env.keyId;
     let rz: { id: string; amount: number };
     try {
@@ -143,6 +152,11 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
           notes: { order_id: placedOrder.id },
         },
       });
+      if (rz.amount !== placedOrder.total_amount * 100) {
+        throw new Error(
+          `Gateway order amount mismatch: expected ${placedOrder.total_amount * 100}, got ${rz.amount}`,
+        );
+      }
     } catch (e) {
       const errMsg = e instanceof Error ? e.message : String(e);
       console.error("Razorpay order creation failed:", errMsg);
@@ -152,9 +166,10 @@ export const createVerifiedOrder = createServerFn({ method: "POST" })
         .eq("id", placedOrder.id);
       return {
         ok: false as const,
-        error: errMsg.includes("Authentication failed")
-          ? "Payment gateway authentication failed (401). Please verify your Razorpay Key ID and Secret."
-          : "The payment service didn't respond. Please try again.",
+        error:
+          errMsg.includes("not configured") || errMsg.includes("Authentication failed")
+            ? "Online payments are temporarily unavailable. Please try again shortly or choose Cash on Delivery."
+            : "The payment service didn't respond. Please try again.",
       };
     }
     try {
@@ -366,7 +381,8 @@ export const resumePayment = createServerFn({ method: "POST" })
     const { razorpayEnv } = await import("./razorpay.server");
     const env = razorpayEnv();
     const keyId = env.keyId;
-    if (!keyId) return { ok: false as const, error: "Online payment isn't switched on yet." };
+    if (env.mode === "unconfigured" || !keyId)
+      return { ok: false as const, error: "Online payment isn't switched on yet." };
     const { data: order } = await context.supabase
       .from("orders")
       .select(
@@ -457,6 +473,17 @@ export const cancelOrder = createServerFn({ method: "POST" })
         });
       } catch (refundErr) {
         console.error("Refund initiation error:", refundErr);
+        const { PaymentGatewayConfigError, razorpayEnv } = await import("./razorpay.server");
+        if (
+          refundErr instanceof PaymentGatewayConfigError ||
+          razorpayEnv().mode === "direct"
+        ) {
+          return {
+            ok: false as const,
+            error:
+              "We couldn't initiate your refund right now. Please try again shortly or contact support.",
+          };
+        }
       }
     }
 

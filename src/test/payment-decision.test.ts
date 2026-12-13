@@ -54,4 +54,12 @@ describe("online payment confirmation", () => {
       kind: "pending",
     });
   });
+  it("never marks paid for zero or negative expected paise", () => {
+    expect(decidePayment(order({ amount: 0, amount_paid: 0 }), [pay({ amount: 0 })], 0)).toEqual({
+      kind: "pending",
+    });
+    expect(decidePayment(order({ amount: -100, amount_paid: -100 }), [], -100)).toEqual({
+      kind: "pending",
+    });
+  });
 });

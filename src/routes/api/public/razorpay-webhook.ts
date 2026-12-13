@@ -28,6 +28,7 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
         }
 
         let event: {
+          event?: unknown;
           payload?: {
             payment?: { entity?: { order_id?: unknown } };
             order?: { entity?: { id?: unknown } };
@@ -37,6 +38,12 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
           event = JSON.parse(raw);
         } catch {
           return new Response("Bad payload", { status: 400 });
+        }
+        if (
+          typeof event.event === "string" &&
+          (event.event.startsWith("refund.") || event.event.startsWith("payment.dispute."))
+        ) {
+          return Response.json({ ignored: true });
         }
         const id = event.payload?.payment?.entity?.order_id ?? event.payload?.order?.entity?.id;
         if (typeof id !== "string" || !/^order_[A-Za-z0-9]{6,40}$/.test(id))
