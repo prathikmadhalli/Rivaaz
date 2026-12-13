@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 // Scheduled job (every 10 minutes): asks Razorpay about unpaid online orders so payments are
-// recorded even without a webhook, then cancels the ones still unpaid after 45 minutes,
-// which puts their sarees back into stock.
+// recorded even without a webhook, then cancels any orphaned sessions, restoring saree stock.
 export const Route = createFileRoute("/api/public/release-stale-orders")({
   server: {
     handlers: {
@@ -11,44 +10,18 @@ export const Route = createFileRoute("/api/public/release-stale-orders")({
         const denied = await authenticateCronRequest(request);
         if (denied) return denied;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { razorpayEnv, confirmGatewayOrder } = await import("@/lib/razorpay.server");
-
-        let checked = 0;
-        let paid = 0;
-        if (razorpayEnv()) {
-          const { data: pending, error } = await supabaseAdmin
-            .from("orders")
-            .select("gateway_order_id")
-            .eq("payment_status", "pending")
-            .eq("order_status", "processing")
-            .not("gateway_order_id", "is", null)
-            .order("created_at", { ascending: true })
-            .limit(25);
-          if (error) {
-            console.error("stale order lookup failed", error.message);
-            return new Response("Service unavailable, retry later", { status: 500 });
+        const { runReleaseStaleOrders, StaleOrdersError } =
+          await import("@/lib/stale-orders.server");
+        try {
+          const result = await runReleaseStaleOrders();
+          return Response.json(result);
+        } catch (err) {
+          if (err instanceof StaleOrdersError) {
+            return new Response(err.message, { status: err.status });
           }
-          for (const o of pending ?? []) {
-            if (!o.gateway_order_id) continue;
-            try {
-              const r = await confirmGatewayOrder(o.gateway_order_id);
-              checked++;
-              if (r.paid) paid++;
-            } catch (e) {
-              // Razorpay unreachable: don't cancel anything this round.
-              console.error("stale check failed", e instanceof Error ? e.message : e);
-              return new Response("Razorpay unavailable, retry later", { status: 503 });
-            }
-          }
-        }
-
-        const { data: released, error: relErr } = await supabaseAdmin.rpc("release_stale_orders");
-        if (relErr) {
-          console.error("stale order release failed", relErr.message);
+          console.error("stale order unexpected failure", err instanceof Error ? err.message : err);
           return new Response("Service unavailable, retry later", { status: 500 });
         }
-        return Response.json({ checked, paid, released });
       },
     },
   },

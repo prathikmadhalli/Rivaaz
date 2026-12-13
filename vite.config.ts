@@ -9,10 +9,30 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+const nitroScheduledConfig = {
+  experimental: { tasks: true },
+  tasks: {
+    "orders:release-stale": {
+      handler: "@/tasks/release-stale",
+      description: "Reconcile pending Razorpay orders and restore stock for abandoned sessions",
+    },
+  },
+  scheduledTasks: {
+    "*/10 * * * *": ["orders:release-stale"],
+  },
+};
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  nitro: {
+    cloudflare: {
+      nodeCompat: true,
+      deployConfig: true,
+    },
+    ...(nitroScheduledConfig as Record<string, unknown>),
   },
 });
