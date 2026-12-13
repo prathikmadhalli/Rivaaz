@@ -311,3 +311,85 @@
     display: none !important;
   }
 }
+
+/* Soft Velvet Pill Sonner toast theme matching Rivaaz Espresso/Champagne palette */
+[data-sonner-toaster] {
+  font-family: var(--font-sans);
+  --normal-bg: #3f2f20;
+  --normal-text: var(--ivory);
+  --normal-border: oklch(0.815 0.118 73 / 0.52);
+  --border-radius: 16px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  background: linear-gradient(135deg, #4b3927 0%, #37281b 100%);
+  color: var(--ivory);
+  border: 1px solid oklch(0.815 0.118 73 / 0.52);
+  border-radius: 16px;
+  box-shadow:
+    0 16px 38px -12px rgba(15, 10, 5, 0.8),
+    inset 0 1px 0 oklch(0.96 0.03 85.6 / 0.12);
+  padding: 15px 18px;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] {
+  background: linear-gradient(135deg, #4d2c24 0%, #351d17 100%);
+  color: var(--ivory);
+  border-color: rgba(232, 131, 107, 0.58);
+  box-shadow:
+    0 16px 38px -12px rgba(15, 10, 5, 0.8),
+    inset 0 1px 0 rgba(251, 241, 220, 0.1);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] {
+  background: linear-gradient(135deg, #4d3621 0%, #362415 100%);
+  color: var(--ivory);
+  border-color: oklch(0.815 0.118 73 / 0.7);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0 0;
+  align-self: flex-start;
+  justify-content: center;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
+  color: var(--ivory);
+  font-weight: 400;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
+  color: oklch(0.894 0.079 85.4 / 0.88);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+  background: #37281b;
+  color: var(--champagne);
+  border-color: oklch(0.815 0.118 73 / 0.45);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  background: var(--champagne);
+  color: var(--espresso-deep);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  height: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-cancel] {
+  background: var(--espresso-deep);
+  color: var(--champagne);
+  border: 1px solid oklch(0.894 0.079 85.4 / 0.3);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  height: auto;
+  font-size: 0.75rem;
+}

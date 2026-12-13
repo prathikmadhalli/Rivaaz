@@ -55,4 +55,12 @@ describe("Cart drawer layout & espresso scrollbar", () => {
     expect(cssSrc).toContain("scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)");
     expect(cssSrc).toContain("@supports not (scrollbar-color: auto)");
   });
+
+  it("themes Sonner toast popups with Soft Velvet Pill colors", () => {
+    const sonnerSrc = readFileSync(path.join(ROOT, "src/components/ui/sonner.tsx"), "utf8");
+    const cssSrc = readFileSync(path.join(ROOT, "src/styles.css"), "utf8");
+    expect(sonnerSrc).toContain('theme="dark"');
+    expect(cssSrc).toContain('[data-sonner-toaster] [data-sonner-toast][data-styled="true"]');
+    expect(cssSrc).toContain("border-radius: 16px");
+  });
 });
