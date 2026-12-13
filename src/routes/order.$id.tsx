@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -16,21 +15,15 @@ import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/pricing";
 import {
-  formatOrderActionError,
   getReturnEligibility,
+  isAbandonedOnlineCheckout,
   ORDER_STATUS_LABEL,
   orderQuery,
   PAYMENT_LABEL,
   PAYMENT_STATUS_LABEL,
   withSessionRefresh,
 } from "@/lib/orders";
-import {
-  confirmPayment,
-  getOrderReturn,
-  resumePayment,
-  type OrderReturnRecord,
-} from "@/lib/orders.functions";
-import { openRazorpay } from "@/lib/razorpay";
+import { getOrderReturn, type OrderReturnRecord } from "@/lib/orders.functions";
 import { CancelOrderDialog } from "@/components/site/CancelOrderDialog";
 import { ReturnOrderDialog } from "@/components/site/ReturnOrderDialog";
 import type { ShippingAddress } from "@/lib/types";
@@ -62,10 +55,8 @@ function OrderPage() {
   const { ready } = useRequireAuth(`/order/${id}`);
   const qc = useQueryClient();
   const { data: order, isLoading } = useQuery({ ...orderQuery(id), enabled: ready });
-  const [paying, setPaying] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [returnOpen, setReturnOpen] = useState(false);
-  const checked = useRef(false);
 
   // Check for existing return request
   const { data: returnData, refetch: refetchReturn } = useQuery<OrderReturnRecord | null>({
@@ -76,22 +67,6 @@ function OrderPage() {
     },
     enabled: ready && !!order && order.order_status === "delivered",
   });
-
-  // UPI-app payers often never come back to the payment window, so re-check pending online orders on load.
-  const pendingOnline =
-    !!order &&
-    order.payment_status === "pending" &&
-    order.payment_method !== "cod" &&
-    !!order.gateway_order_id;
-  useEffect(() => {
-    if (!pendingOnline || checked.current) return;
-    checked.current = true;
-    void withSessionRefresh(() => confirmPayment({ data: { order_id: id } }))
-      .then((r) => {
-        if (r.paid) void qc.invalidateQueries({ queryKey: ["order", id] });
-      })
-      .catch(() => {});
-  }, [pendingOnline, id, qc]);
 
   if (!ready || isLoading) {
     return (
@@ -115,34 +90,29 @@ function OrderPage() {
     );
   }
 
-  const addr = order.shipping_address as unknown as ShippingAddress;
-  const canPay =
-    order.payment_status === "pending" &&
-    order.order_status === "processing" &&
-    order.payment_method !== "cod";
+  if (isAbandonedOnlineCheckout(order)) {
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-xl px-5 py-32 text-center">
+          <h1 className="display-title text-4xl text-champagne md:text-5xl">
+            Payment not completed
+          </h1>
+          <p className="mt-4 text-sm text-champagne/85">
+            No order was placed because this payment did not go through. Return to checkout whenever
+            you are ready.
+          </p>
+          <Button variant="pill" size="pill" className="mt-8" asChild>
+            <Link to="/checkout">Return to checkout →</Link>
+          </Button>
+        </div>
+      </PageShell>
+    );
+  }
 
+  const addr = order.shipping_address as unknown as ShippingAddress;
   const canCancel = order.order_status === "processing";
   const returnEligibility = getReturnEligibility(order);
   const canReturn = order.order_status === "delivered" && returnEligibility.eligible && !returnData;
-
-  async function payNow() {
-    setPaying(true);
-    try {
-      const r = await withSessionRefresh(() => resumePayment({ data: { order_id: id } }));
-      if (!r.ok) {
-        toast.error(r.error);
-        return;
-      }
-      await openRazorpay(r.razorpay, (msg) => toast.error(msg));
-      const v = await withSessionRefresh(() => confirmPayment({ data: { order_id: id } }));
-      if (v.paid) toast.success("Payment received. Thank you!");
-      await qc.invalidateQueries({ queryKey: ["order", id] });
-    } catch (e) {
-      toast.error(formatOrderActionError(e, "Payment didn't go through."));
-    } finally {
-      setPaying(false);
-    }
-  }
 
   return (
     <PageShell>
@@ -174,7 +144,7 @@ function OrderPage() {
                 <h2 className="font-display text-2xl text-champagne">Order Cancelled</h2>
                 <p className="mt-2 text-sm text-champagne/85 leading-relaxed">
                   {order.payment_status === "paid" ||
-                  (order.payment_method !== "cod" && order.gateway_order_id) ? (
+                  (order.payment_method !== "cod" && Boolean(order.payment_gateway_id)) ? (
                     <>
                       A full refund of{" "}
                       <span className="font-semibold text-ivory">
@@ -238,11 +208,6 @@ function OrderPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
-            {canPay && (
-              <Button variant="gold" size="xl" onClick={payNow} disabled={paying}>
-                {paying ? "Opening…" : `Pay ${formatINR(order.total_amount)}`}
-              </Button>
-            )}
             {canCancel && (
               <Button
                 variant="hairline"

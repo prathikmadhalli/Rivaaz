@@ -39,7 +39,12 @@ import {
   priceBreakdown,
 } from "@/lib/pricing";
 import { formatOrderActionError, withSessionRefresh } from "@/lib/orders";
-import { confirmPayment, createVerifiedOrder, getPaymentOptions } from "@/lib/orders.functions";
+import {
+  abandonUnpaidCheckout,
+  confirmPayment,
+  createVerifiedOrder,
+  getPaymentOptions,
+} from "@/lib/orders.functions";
 import { openRazorpay } from "@/lib/razorpay";
 import type { PaymentMethod, ShippingAddress } from "@/lib/types";
 
@@ -329,21 +334,32 @@ function CheckoutPage() {
         return;
       }
       if (res.razorpay) {
+        let outcome: { status: "submitted" | "dismissed" | "failed"; errorMessage?: string } = {
+          status: "submitted",
+        };
         if (res.isTest) {
           toast.success("Payment simulated successfully! Creating your order…");
           await new Promise((r) => setTimeout(r, 600));
         } else {
-          await openRazorpay(res.razorpay, (msg) => toast.error(msg));
+          outcome = await openRazorpay(res.razorpay, (msg) => toast.error(msg));
         }
         const v = await withSessionRefresh(() =>
           confirmPayment({ data: { order_id: res.orderId } }),
         );
-        clear();
         if (!v.paid) {
-          toast(
-            "Your order is held for 45 minutes. If you paid, it will show as paid shortly — otherwise you can finish paying here.",
+          const aborted = await withSessionRefresh(() =>
+            abandonUnpaidCheckout({ data: { order_id: res.orderId } }),
+          ).catch(() => ({ ok: false as const, paid: false }));
+          if (aborted.paid) {
+            clear();
+            navigate({ to: "/order/$id", params: { id: res.orderId }, search: { placed: true } });
+            return;
+          }
+          toast.error(
+            outcome.status === "failed"
+              ? `${outcome.errorMessage || "Payment failed."} No order was placed — please try again.`
+              : "Payment was not completed. No order was placed, and your bag is still intact.",
           );
-          navigate({ to: "/order/$id", params: { id: res.orderId } });
           return;
         }
       }

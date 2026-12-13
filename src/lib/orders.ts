@@ -19,6 +19,21 @@ async function withItemPhotos(list: OrderWithItems[]): Promise<OrderWithItems[]>
   }));
 }
 
+/** True when an online checkout attempt failed or was closed without ever paying. */
+export function isAbandonedOnlineCheckout(order: {
+  payment_method: PaymentMethod;
+  order_status: OrderStatus;
+  payment_status: PaymentStatus;
+  payment_gateway_id?: string | null;
+}): boolean {
+  return (
+    order.payment_method !== "cod" &&
+    order.order_status === "cancelled" &&
+    order.payment_status === "failed" &&
+    !order.payment_gateway_id
+  );
+}
+
 export const myOrdersQuery = (userId: string) =>
   queryOptions({
     queryKey: ["my-orders", userId],
@@ -29,7 +44,7 @@ export const myOrdersQuery = (userId: string) =>
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return withItemPhotos(data ?? []);
+      return withItemPhotos((data ?? []).filter((o) => !isAbandonedOnlineCheckout(o)));
     },
   });
 

@@ -35,21 +35,25 @@ function loadScript(): Promise<void> {
   return loader;
 }
 
+export type RazorpayOutcome =
+  { status: "submitted" } | { status: "dismissed" } | { status: "failed"; errorMessage: string };
+
 /**
- * Opens the payment window. Resolves when the customer finishes or closes it;
- * the server then checks with Razorpay whether the payment actually went through.
+ * Opens the payment window. Resolves with how the modal finished so callers can
+ * confirm payment with the server and keep the cart intact if unpaid.
  */
 export async function openRazorpay(
   h: RazorpayHandoff,
   onFailed?: (message: string) => void,
-): Promise<void> {
+): Promise<RazorpayOutcome> {
   await loadScript();
   return new Promise((resolve) => {
     let settled = false;
-    const done = () => {
+    let outcome: RazorpayOutcome = { status: "dismissed" };
+    const done = (result: RazorpayOutcome) => {
       if (settled) return;
       settled = true;
-      resolve();
+      resolve(result);
     };
     const rz = new window.Razorpay!({
       key: h.keyId,
@@ -60,12 +64,17 @@ export async function openRazorpay(
       description: `Order ${h.orderNumber}`,
       prefill: { ...h.prefill, ...(h.method === "wallet" ? {} : { method: h.method }) },
       theme: { color: "#584632" },
-      handler: done,
-      modal: { ondismiss: done },
+      handler: () => {
+        outcome = { status: "submitted" };
+        done(outcome);
+      },
+      modal: { ondismiss: () => done(outcome) },
     });
-    rz.on("payment.failed", (res) =>
-      onFailed?.(res.error?.description ?? "The payment didn't go through."),
-    );
+    rz.on("payment.failed", (res) => {
+      const msg = res.error?.description ?? "The payment didn't go through.";
+      outcome = { status: "failed", errorMessage: msg };
+      onFailed?.(msg);
+    });
     rz.open();
   });
 }

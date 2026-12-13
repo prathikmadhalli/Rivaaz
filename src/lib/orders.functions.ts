@@ -211,6 +211,56 @@ export const confirmPayment = createServerFn({ method: "POST" })
     }
   });
 
+/**
+ * Releases an unpaid online checkout attempt immediately when payment was dismissed or failed,
+ * restoring reserved stock unless Razorpay confirms payment arrived at the last moment.
+ */
+export const abandonUnpaidCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => parseOrSanitize(z.object({ order_id: uuidSchema }), input))
+  .handler(async ({ data, context }) => {
+    const { data: own } = await context.supabase
+      .from("orders")
+      .select("id, user_id, gateway_order_id, payment_method, payment_status, order_status")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (!own || own.user_id !== context.userId) {
+      return { ok: false as const, paid: false, cancelled: false };
+    }
+    if (own.payment_status === "paid") {
+      return { ok: true as const, paid: true, cancelled: false };
+    }
+    if (
+      own.payment_method === "cod" ||
+      own.payment_status !== "pending" ||
+      own.order_status !== "processing"
+    ) {
+      return { ok: true as const, paid: false, cancelled: false };
+    }
+
+    if (own.gateway_order_id) {
+      try {
+        const { confirmGatewayOrder } = await import("./razorpay.server");
+        const r = await confirmGatewayOrder(own.gateway_order_id);
+        if (r.paid) {
+          return { ok: true as const, paid: true, cancelled: false };
+        }
+      } catch (e) {
+        console.error("abandonUnpaidCheckout confirm failed", e instanceof Error ? e.message : e);
+      }
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("orders")
+      .update({ order_status: "cancelled", payment_status: "failed" })
+      .eq("id", own.id)
+      .eq("payment_status", "pending")
+      .eq("order_status", "processing");
+
+    return { ok: true as const, paid: false, cancelled: true };
+  });
+
 export const uploadReviewImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
@@ -658,6 +708,14 @@ export const lookupOrderTracking = createServerFn({ method: "POST" })
               .eq("order_number", exactOrderNumber)
               .maybeSingle();
             if (error || !order) return null;
+            if (
+              order.payment_method !== "cod" &&
+              order.order_status === "cancelled" &&
+              order.payment_status === "failed" &&
+              !order.payment_gateway_id
+            ) {
+              return null;
+            }
             return order as unknown as RawTrackedOrderRow;
           },
         });
