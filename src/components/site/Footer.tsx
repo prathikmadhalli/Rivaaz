@@ -51,12 +51,33 @@ export function Footer() {
             to="/terms"
             className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
           >
-            Terms &amp; Returns
+            Terms &amp; Conditions
+          </Link>
+          <Link
+            to="/refunds"
+            className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
+          >
+            Refund &amp; Cancellation
+          </Link>
+          <Link
+            to="/shipping"
+            className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
+          >
+            Shipping Policy
+          </Link>
+          <Link
+            to="/contact"
+            className="inline-flex min-h-11 items-center text-sm text-champagne/90 hover:text-champagne"
+          >
+            Contact Us
           </Link>
           <p className="mt-1 text-sm text-champagne/80">Free shipping in India above ₹5,000</p>
           <p className="text-sm text-champagne/80">Cash on Delivery up to ₹25,000</p>
           <p className="mt-1 text-xs text-champagne/80">
-            Authentic Handloom Certified · DPDP 2023 Compliant
+            Authentic Handloom Craft ·{" "}
+            <Link to="/privacy" className="underline underline-offset-4 hover:text-champagne">
+              We respect your privacy
+            </Link>
           </p>
         </div>
       </div>

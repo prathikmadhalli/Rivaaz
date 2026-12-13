@@ -1,6 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { buildWhatsappUrl } from "@/lib/contact";
 
 export function WhatsAppConcierge() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -36,21 +37,13 @@ export function WhatsAppConcierge() {
     return () => obs?.disconnect();
   }, [pathname]);
 
-  // Use configured phone number or default atelier concierge hotline
-  const rawNumber =
-    (typeof import.meta !== "undefined" && import.meta.env?.["VITE_WHATSAPP_NUMBER"]) ||
-    "919483749415";
-
-  const cleanDigits = rawNumber.replace(/\D/g, "");
-  const targetPhone = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
-
   let message =
     "Namaste Rivaaz, I would like personal concierge styling assistance for an upcoming occasion.";
   if (productTitle && currentUrl) {
     message = `Namaste Rivaaz Atelier, I would like to inquire about "${productTitle}". Could you assist with drape details or a video viewing? Ref: ${currentUrl}`;
   }
 
-  const whatsappUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = buildWhatsappUrl(message);
 
   return (
     <aside

@@ -15,10 +15,10 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("matches /reset-password, /privacy, and /terms routes cleanly", () => {
+  it("matches all policy, support, and recovery routes cleanly", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    for (const path of ["/reset-password", "/privacy", "/terms"]) {
+    for (const path of ["/reset-password", "/privacy", "/terms", "/refunds", "/shipping", "/contact"]) {
       const matches = router.matchRoutes(path);
       expect(matches.at(-1)?.routeId).toBe(path);
     }

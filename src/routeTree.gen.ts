@@ -13,11 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EverydayRouteImport } from './routes/everyday'
 import { Route as HeritageRouteImport } from './routes/heritage'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoyalCoutureRouteImport } from './routes/royal-couture'
+import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as OrderIdRouteImport } from './routes/order.$id'
@@ -45,6 +48,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EverydayRoute = EverydayRouteImport.update({
   id: '/everyday',
   path: '/everyday',
@@ -60,6 +68,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundsRoute = RefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -68,6 +81,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const RoyalCoutureRoute = RoyalCoutureRouteImport.update({
   id: '/royal-couture',
   path: '/royal-couture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingRoute = ShippingRouteImport.update({
+  id: '/shipping',
+  path: '/shipping',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -108,11 +126,14 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/privacy': typeof PrivacyRoute
+  '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -125,11 +146,14 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/privacy': typeof PrivacyRoute
+  '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -143,11 +167,14 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
   '/everyday': typeof EverydayRoute
   '/heritage': typeof HeritageRoute
   '/privacy': typeof PrivacyRoute
+  '/refunds': typeof RefundsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/royal-couture': typeof RoyalCoutureRoute
+  '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/order/$id': typeof OrderIdRoute
@@ -162,11 +189,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/checkout'
+    | '/contact'
     | '/everyday'
     | '/heritage'
     | '/privacy'
+    | '/refunds'
     | '/reset-password'
     | '/royal-couture'
+    | '/shipping'
     | '/terms'
     | '/track-order'
     | '/order/$id'
@@ -179,11 +209,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/checkout'
+    | '/contact'
     | '/everyday'
     | '/heritage'
     | '/privacy'
+    | '/refunds'
     | '/reset-password'
     | '/royal-couture'
+    | '/shipping'
     | '/terms'
     | '/track-order'
     | '/order/$id'
@@ -196,11 +229,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/checkout'
+    | '/contact'
     | '/everyday'
     | '/heritage'
     | '/privacy'
+    | '/refunds'
     | '/reset-password'
     | '/royal-couture'
+    | '/shipping'
     | '/terms'
     | '/track-order'
     | '/order/$id'
@@ -214,11 +250,14 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
   EverydayRoute: typeof EverydayRoute
   HeritageRoute: typeof HeritageRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundsRoute: typeof RefundsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RoyalCoutureRoute: typeof RoyalCoutureRoute
+  ShippingRoute: typeof ShippingRoute
   TermsRoute: typeof TermsRoute
   TrackOrderRoute: typeof TrackOrderRoute
   OrderIdRoute: typeof OrderIdRoute
@@ -257,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/everyday': {
       id: '/everyday'
       path: '/everyday'
@@ -278,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refunds': {
+      id: '/refunds'
+      path: '/refunds'
+      fullPath: '/refunds'
+      preLoaderRoute: typeof RefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -290,6 +343,13 @@ declare module '@tanstack/react-router' {
       path: '/royal-couture'
       fullPath: '/royal-couture'
       preLoaderRoute: typeof RoyalCoutureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping': {
+      id: '/shipping'
+      path: '/shipping'
+      fullPath: '/shipping'
+      preLoaderRoute: typeof ShippingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -342,11 +402,14 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
   EverydayRoute: EverydayRoute,
   HeritageRoute: HeritageRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundsRoute: RefundsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RoyalCoutureRoute: RoyalCoutureRoute,
+  ShippingRoute: ShippingRoute,
   TermsRoute: TermsRoute,
   TrackOrderRoute: TrackOrderRoute,
   OrderIdRoute: OrderIdRoute,

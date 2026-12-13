@@ -92,7 +92,25 @@ function TermsPage() {
             to="/privacy"
             className="inline-flex min-h-11 items-center text-amber hover:underline"
           >
-            View Privacy Policy (DPDP 2023) →
+            Privacy Policy →
+          </Link>
+          <Link
+            to="/refunds"
+            className="inline-flex min-h-11 items-center text-amber hover:underline"
+          >
+            Refund &amp; Cancellation Policy →
+          </Link>
+          <Link
+            to="/shipping"
+            className="inline-flex min-h-11 items-center text-amber hover:underline"
+          >
+            Shipping Policy →
+          </Link>
+          <Link
+            to="/contact"
+            className="inline-flex min-h-11 items-center text-amber hover:underline"
+          >
+            Contact Us →
           </Link>
           <Link
             to="/"
