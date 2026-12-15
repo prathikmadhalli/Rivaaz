@@ -1,0 +1,50 @@
+name: OWASP ZAP Baseline Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Staging HTTPS URL to scan (paste your workers.dev staging URL)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  zap_scan:
+    name: Run OWASP ZAP Baseline Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate target URL
+        shell: bash
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          if [[ ! "$TARGET_URL" =~ ^https://[^[:space:]]+$ ]]; then
+            echo "::error::target_url must be a valid https:// URL with no spaces"
+            exit 1
+          fi
+
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: ${{ inputs.target_url }}
+          cmd_options: "-j"
+          allow_issue_writing: false
+          fail_action: false
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish ZAP summary to workflow page
+        if: always()
+        shell: bash
+        run: |
+          if [ -s report_md.md ]; then
+            echo "## OWASP ZAP Baseline Report" >> "$GITHUB_STEP_SUMMARY"
+            cat report_md.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No Markdown report was generated; inspect the zap_scan artifact or action logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
