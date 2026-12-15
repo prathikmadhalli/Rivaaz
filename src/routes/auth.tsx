@@ -55,7 +55,14 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => {
     const r = s["redirect"];
     return {
-      redirect: typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : undefined,
+      redirect:
+        typeof r === "string" &&
+        r.startsWith("/") &&
+        !r.startsWith("//") &&
+        !r.startsWith("/\\") &&
+        !/[\r\n]/.test(r)
+          ? r
+          : undefined,
     };
   },
   head: () => ({
@@ -257,6 +264,7 @@ function AuthPage() {
             </p>
 
             <form
+              method="post"
               className="mt-8 flex flex-col gap-4"
               onSubmit={async (e) => {
                 e.preventDefault();

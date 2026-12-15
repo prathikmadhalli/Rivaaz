@@ -403,6 +403,7 @@ function CheckoutPage() {
   return (
     <PageShell>
       <form
+        method="post"
         onSubmit={placeOrder}
         className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 md:px-10 lg:grid-cols-[1fr_400px]"
         noValidate

@@ -135,7 +135,7 @@ function ResetPasswordPage() {
             <p className="mt-2 text-sm text-champagne/80">
               Choose a strong password of at least 8 characters.
             </p>
-            <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+            <form method="post" onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="reset-new-password" className="micro text-champagne/80">
                   New Password * (min 8 characters)

@@ -157,6 +157,7 @@ export function CartDrawer() {
                 ) : (
                   <div className="mb-4 space-y-2.5">
                     <form
+                      method="post"
                       className="flex gap-2"
                       onSubmit={(e) => {
                         e.preventDefault();

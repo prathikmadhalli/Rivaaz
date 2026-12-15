@@ -692,7 +692,7 @@ function AccountPage() {
               </DialogTitle>
             </DialogHeader>
 
-            <form onSubmit={handleSaveProfile} className="mt-4 flex flex-col gap-4">
+            <form method="post" onSubmit={handleSaveProfile} className="mt-4 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-name" className="micro text-champagne/80">
                   Full Name
@@ -834,7 +834,7 @@ function AccountPage() {
                 {editingAddrId ? "Edit Delivery Location" : "Add New Delivery Location"}
               </DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSaveAddress} className="mt-2 flex flex-col gap-3.5">
+            <form method="post" onSubmit={handleSaveAddress} className="mt-2 flex flex-col gap-3.5">
               <div>
                 <p className="micro-xs mb-2 text-champagne/85">Location Label</p>
                 <div className="flex flex-wrap gap-2">

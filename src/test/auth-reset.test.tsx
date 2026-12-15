@@ -149,4 +149,28 @@ describe("AuthPage password recovery flow", () => {
     expect(mockSignOut).toHaveBeenCalled();
     expect(await screen.findByRole("heading", { name: /password updated/i })).toBeInTheDocument();
   });
+
+  it("uses method='post' on the auth form and rejects unsafe redirect targets", () => {
+    const AuthComp = AuthRoute.options.component!;
+    vi.spyOn(AuthRoute, "useSearch").mockReturnValue({});
+
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthComp />
+      </QueryClientProvider>,
+    );
+
+    const form = container.querySelector("form");
+    expect(form?.getAttribute("method")).toBe("post");
+
+    const validateSearch = AuthRoute.options.validateSearch as (s: Record<string, unknown>) => {
+      redirect?: string | undefined;
+    };
+    expect(typeof validateSearch).toBe("function");
+    expect(validateSearch({ redirect: "/track-order" })).toEqual({ redirect: "/track-order" });
+    expect(validateSearch({ redirect: "//evil.example" })).toEqual({ redirect: undefined });
+    expect(validateSearch({ redirect: "/\\evil.example" })).toEqual({ redirect: undefined });
+    expect(validateSearch({ redirect: "javascript:alert(1)" })).toEqual({ redirect: undefined });
+    expect(validateSearch({ redirect: "/ok\r\n" })).toEqual({ redirect: undefined });
+  });
 });

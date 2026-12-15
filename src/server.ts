@@ -70,6 +70,32 @@ function isHttpsRequest(request?: Request): boolean {
   }
 }
 
+function getRequestPathname(request?: Request): string {
+  if (!request) return "/";
+  try {
+    return new URL(request.url).pathname;
+  } catch {
+    return "/";
+  }
+}
+
+const PRIVATE_CACHE_PREFIXES = [
+  "/auth",
+  "/reset-password",
+  "/account",
+  "/checkout",
+  "/order",
+  "/track-order",
+  "/api",
+  "/_serverFn",
+] as const;
+
+function isPrivateCacheRoute(pathname: string): boolean {
+  return PRIVATE_CACHE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 function applySecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
   const isDev = process.env["NODE_ENV"] !== "production";
@@ -79,8 +105,18 @@ function applySecurityHeaders(response: Response, request?: Request): Response {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  headers.set("Cross-Origin-Resource-Policy", "same-origin");
   if (!isDev) {
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
+  if (!headers.has("Cache-Control")) {
+    const pathname = getRequestPathname(request);
+    if (isPrivateCacheRoute(pathname)) {
+      headers.set("Cache-Control", "private, no-store, max-age=0");
+    } else if ((headers.get("content-type") ?? "").toLowerCase().includes("text/html")) {
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    }
   }
 
   if (!headers.has("Content-Security-Policy")) {

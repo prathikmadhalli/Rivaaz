@@ -118,6 +118,7 @@ function TrackOrderPage() {
 
         {/* Lookup Form */}
         <form
+          method="post"
           onSubmit={handleLookup}
           className="mt-8 border border-hairline bg-espresso/40 p-6"
           aria-label="Track order by order number"

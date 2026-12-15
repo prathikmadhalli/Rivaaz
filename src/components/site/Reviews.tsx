@@ -166,6 +166,7 @@ function ReviewForm({ product }: { product: Product }) {
 
   return (
     <form
+      method="post"
       className="mt-8 flex flex-col gap-3 border border-hairline p-5"
       onSubmit={async (e) => {
         e.preventDefault();

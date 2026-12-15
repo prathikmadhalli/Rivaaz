@@ -342,7 +342,7 @@ export function PincodeEstimator({
       </div>
 
       {!estimate ? (
-        <form onSubmit={handleCheck} className="mt-3 flex gap-2">
+        <form method="post" onSubmit={handleCheck} className="mt-3 flex gap-2">
           <div className="relative flex-1">
             <MapPin className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-champagne/75" />
             <input
