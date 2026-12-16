@@ -3,9 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatOrderActionError, getReturnEligibility, withSessionRefresh } from "@/lib/orders";
 import { refundOrderPayment, refundPayment } from "@/lib/razorpay.server";
 
-describe("7-Day Return Policy Eligibility", () => {
-  it("allows return within 7 days of delivery", () => {
-    const deliveredAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(); // 2 days ago
+describe("48-Hour Damaged-Item Exchange Policy Eligibility", () => {
+  it("allows exchange within 48 hours of delivery", () => {
+    const deliveredAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(); // 24 hours ago
     const eligibility = getReturnEligibility({
       order_status: "delivered",
       delivered_at: deliveredAt,
@@ -14,12 +14,12 @@ describe("7-Day Return Policy Eligibility", () => {
 
     expect(eligibility.eligible).toBe(true);
     expect(eligibility.isExpired).toBe(false);
-    expect(eligibility.daysRemaining).toBe(5);
-    expect(eligibility.statusLabel).toContain("5 days left");
+    expect(eligibility.hoursRemaining).toBe(24);
+    expect(eligibility.statusLabel).toContain("24 hours left");
   });
 
-  it("marks return as expired when delivery was more than 7 days ago", () => {
-    const deliveredAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(); // 8 days ago
+  it("marks exchange as expired when delivery was more than 48 hours ago", () => {
+    const deliveredAt = new Date(Date.now() - 50 * 60 * 60 * 1000).toISOString(); // 50 hours ago
     const eligibility = getReturnEligibility({
       order_status: "delivered",
       delivered_at: deliveredAt,
@@ -31,7 +31,7 @@ describe("7-Day Return Policy Eligibility", () => {
     expect(eligibility.statusLabel).toContain("expired");
   });
 
-  it("does not allow return for orders not yet delivered", () => {
+  it("does not allow exchange for orders not yet delivered", () => {
     const processingEligibility = getReturnEligibility({
       order_status: "processing",
       delivered_at: null,

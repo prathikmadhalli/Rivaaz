@@ -89,9 +89,12 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 
 export const ORDER_STEPS: OrderStatus[] = ["processing", "shipped", "delivered"];
 
+export const EXCHANGE_WINDOW_HOURS = 48;
+
 export interface ReturnEligibility {
   eligible: boolean;
   daysRemaining: number;
+  hoursRemaining: number;
   isExpired: boolean;
   deliveryDate: Date;
   statusLabel: string;
@@ -107,39 +110,42 @@ export function getReturnEligibility(order: {
     : new Date(order.created_at);
   const now = new Date();
   const diffMs = now.getTime() - deliveryDate.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  const daysRemaining = Math.max(0, Math.ceil(7 - diffDays));
-  const isExpired = diffDays > 7.0;
+  const diffHours = diffMs / (1000 * 60 * 60);
+  const hoursRemaining = Math.max(0, Math.ceil(EXCHANGE_WINDOW_HOURS - diffHours));
+  const daysRemaining = Math.max(0, Math.ceil((EXCHANGE_WINDOW_HOURS - diffHours) / 24));
+  const isExpired = diffHours > EXCHANGE_WINDOW_HOURS;
 
   if (order.order_status !== "delivered") {
     return {
       eligible: false,
-      daysRemaining: 7,
+      daysRemaining: 2,
+      hoursRemaining: EXCHANGE_WINDOW_HOURS,
       isExpired: false,
       deliveryDate,
-      statusLabel: "Returns open once delivery is completed",
+      statusLabel: "Damaged-item exchange opens for 48 hours upon delivery",
     };
   }
 
   return {
     eligible: !isExpired,
     daysRemaining,
+    hoursRemaining,
     isExpired,
     deliveryDate,
     statusLabel: isExpired
-      ? "7-day return guarantee has expired"
-      : `${daysRemaining} day${daysRemaining === 1 ? "" : "s"} left for 7-day return`,
+      ? "48-hour damaged-item exchange window has expired"
+      : `${hoursRemaining} hour${hoursRemaining === 1 ? "" : "s"} left to request damaged-item exchange`,
   };
 }
 
-export const RETURN_REASONS = [
-  "Color or shade differs from imagery",
-  "Fabric drape or texture preference",
-  "Product received with flaw or damage",
-  "Ordered multiple styles to try at home",
-  "Occasion passed / delayed delivery",
-  "Other reason",
+export const EXCHANGE_REASONS = [
+  "Saree received damaged, torn, or cut",
+  "Manufacturing defect, stain, or weave flaw",
+  "Wrong saree or color delivered",
+  "Missing blouse piece or damaged border/zari",
 ] as const;
+
+export const RETURN_REASONS = EXCHANGE_REASONS;
 
 export const CANCELLATION_REASONS = [
   "Changed my mind",

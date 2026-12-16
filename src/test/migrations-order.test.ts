@@ -31,9 +31,22 @@ describe("Fresh-database SQL migrations order", () => {
   it("locks down public.rate_limits and consume_rate_limit strictly to service_role in 0009", () => {
     const sql = readFileSync(path.join(MIGRATIONS_DIR, "0009_distributed_rate_limit.sql"), "utf8");
     expect(sql).toMatch(/enable row level security/i);
-    expect(sql).toMatch(/revoke all on table public\.rate_limits from public, anon, authenticated/i);
+    expect(sql).toMatch(
+      /revoke all on table public\.rate_limits from public, anon, authenticated/i,
+    );
     expect(sql).toMatch(
       /revoke execute on function public\.consume_rate_limit\(text, integer, integer\) from public, anon, authenticated/i,
     );
+  });
+
+  it("creates private exchange-proofs bucket and enforces 48-hour video proof exchange in 0010", () => {
+    const sql = readFileSync(
+      path.join(MIGRATIONS_DIR, "0010_exchange_policy_and_video_proofs.sql"),
+      "utf8",
+    );
+    expect(sql).toContain("'exchange-proofs'");
+    expect(sql).toContain("video_proof_path");
+    expect(sql).toContain("48.0");
+    expect(sql).toContain("VIDEO_PROOF_REQUIRED");
   });
 });
