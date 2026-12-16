@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Film,
   Printer,
   RotateCcw,
   ShieldCheck,
@@ -164,31 +165,41 @@ function OrderPage() {
           </div>
         )}
 
-        {/* Return Status Banner */}
+        {/* Exchange Status Banner */}
         {returnData && (
           <div className="mb-10 border border-amber/40 bg-amber/5 p-6 print:hidden">
             <div className="flex items-start gap-3.5">
               <RotateCcw className="mt-0.5 h-6 w-6 shrink-0 text-amber" />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-2xl text-champagne">Return Requested</h2>
+                  <h2 className="font-display text-2xl text-champagne">Exchange Requested</h2>
                   <span className="rounded bg-amber/20 px-2.5 py-0.5 text-xs font-medium text-amber uppercase tracking-wider">
                     {returnData.status.replace("_", " ")}
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-champagne/85 leading-relaxed">
-                  Our atelier concierge will contact you shortly to schedule complimentary doorstep
-                  reverse pickup within 2–3 business days. Once your package arrives and is verified
-                  at our atelier, a refund of{" "}
+                  Our atelier team is verifying your uncut unboxing video against our pre-dispatch
+                  inspection video. Once approved, we arrange pickup and dispatch your replacement
+                  saree (or a full refund of{" "}
                   <span className="font-semibold text-ivory">
                     {formatINR(returnData.refund_amount || order.total_amount)}
                   </span>{" "}
-                  will be credited directly back to your account.
+                  if that piece is out of stock).
                 </p>
-                <p className="mt-2 text-xs text-champagne/60">
-                  Reason specified: {returnData.reason}{" "}
+                <p className="mt-2 text-xs text-champagne/65">
+                  Issue reported: {returnData.reason}{" "}
                   {returnData.comments ? `· "${returnData.comments}"` : ""}
                 </p>
+                {returnData.video_proof_url && (
+                  <a
+                    href={returnData.video_proof_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs text-amber underline underline-offset-4 hover:text-ivory"
+                  >
+                    <Film className="h-3.5 w-3.5" /> View your uploaded unboxing video →
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -226,7 +237,7 @@ function OrderPage() {
                 onClick={() => setReturnOpen(true)}
                 className="border-amber bg-amber text-espresso-deep hover:bg-amber/90"
               >
-                <RotateCcw className="h-4 w-4" /> Request Return (7-Day)
+                <RotateCcw className="h-4 w-4" /> Request Exchange (48h)
               </Button>
             )}
             <Button variant="hairline" size="xl" onClick={() => window.print()}>
@@ -259,7 +270,7 @@ function OrderPage() {
             </div>
           )}
 
-          {/* 7-Day Return Policy Status Row */}
+          {/* 48-Hour Damaged-Item Exchange Status Row */}
           {order.order_status === "delivered" && (
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 text-sm text-champagne/85">
               <div className="flex items-center gap-2">
@@ -273,7 +284,7 @@ function OrderPage() {
                   onClick={() => setReturnOpen(true)}
                   className="border-amber/40 text-amber hover:bg-amber/10"
                 >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Return saree
+                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Request Exchange
                 </Button>
               )}
             </div>

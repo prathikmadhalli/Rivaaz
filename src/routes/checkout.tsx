@@ -5,18 +5,29 @@ import { toast } from "sonner";
 import {
   Banknote,
   BookmarkPlus,
+  CheckSquare,
   CreditCard,
   Landmark,
   Lock,
   MapPin,
   Plus,
+  ShieldCheck,
   Smartphone,
+  Square,
   Wallet,
 } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { SareeImage } from "@/components/site/SareeImage";
 import { useRequireAuth } from "@/components/site/useRequireAuth";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   ADDRESS_LABEL_PRESETS,
@@ -121,6 +132,8 @@ function CheckoutPage() {
   const [method, setMethod] = useState<PaymentMethod>("upi");
   const [busy, setBusy] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [policyDialogOpen, setPolicyDialogOpen] = useState(false);
+  const [policyAgreed, setPolicyAgreed] = useState(false);
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddrId, setSelectedAddrId] = useState<string | null>(null);
@@ -244,14 +257,20 @@ function CheckoutPage() {
     allItemsCod: items.every((i) => i.product.cod_available),
   });
 
+  const upiExceedsCap = breakdown.total > 100000;
+
   useEffect(() => {
-    if (method === "cod" && !cod) setMethod(online ? "upi" : "cod");
+    if (method === "cod" && !cod) {
+      setMethod(online ? (upiExceedsCap ? "card" : "upi") : "cod");
+    } else if (method === "upi" && upiExceedsCap && online) {
+      setMethod("card");
+    }
     if (method !== "cod" && !online && cod) setMethod("cod");
-  }, [cod, online, method]);
+  }, [cod, online, method, upiExceedsCap]);
 
   const pinOk = addr.country !== "IN" || isValidIndianPincode(addr.pincode);
   const phoneOk = /^\+?[0-9 ]{8,16}$/.test(phone.trim());
-  const methodOk = method === "cod" ? cod : online;
+  const methodOk = method === "cod" ? cod : online && !(method === "upi" && upiExceedsCap);
   const stockIssue = items.some((i) => i.product.stock_count < i.line.quantity);
 
   const set =
@@ -314,6 +333,13 @@ function CheckoutPage() {
       return;
     }
     if (!methodOk) return;
+    setPolicyAgreed(false);
+    setPolicyDialogOpen(true);
+  }
+
+  async function confirmAndSubmitOrder() {
+    if (!policyAgreed || busy) return;
+    setPolicyDialogOpen(false);
     if (saveLocation && user?.id) {
       await saveCurrentLocation(false);
     }
@@ -327,6 +353,7 @@ function CheckoutPage() {
             shipping: addr,
             payment_method: method,
             coupon: coupon?.code ?? "",
+            policy_accepted: true,
           },
         }),
       );
@@ -655,7 +682,8 @@ function CheckoutPage() {
             </div>
             <div className="flex flex-col gap-2" role="radiogroup" aria-label="Payment method">
               {METHODS.map((m) => {
-                const disabled = m.id === "cod" ? !cod : !online;
+                const upiBlocked = m.id === "upi" && upiExceedsCap;
+                const disabled = m.id === "cod" ? !cod : !online || upiBlocked;
                 const active = method === m.id;
                 return (
                   <label
@@ -683,9 +711,11 @@ function CheckoutPage() {
                       <span className="text-xs text-champagne/90">
                         {m.id === "cod" && !cod
                           ? "Not available for this order"
-                          : m.id !== "cod" && !online
-                            ? "Temporarily unavailable"
-                            : m.note}
+                          : upiBlocked
+                            ? "UPI single payment limit is ₹1,00,000 — choose Card or Net banking"
+                            : m.id !== "cod" && !online
+                              ? "Temporarily unavailable"
+                              : m.note}
                       </span>
                     </span>
                   </label>
@@ -826,6 +856,91 @@ function CheckoutPage() {
           </p>
         </aside>
       </form>
+
+      <Dialog open={policyDialogOpen} onOpenChange={setPolicyDialogOpen}>
+        <DialogContent className="max-h-[90vh] max-w-[calc(100vw-2rem)] overflow-y-auto border-amber/40 bg-espresso text-champagne sm:max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-2 text-amber">
+              <ShieldCheck className="h-5 w-5 shrink-0" />
+              <DialogTitle className="font-display text-2xl text-champagne">
+                Confirm Order &amp; Exchange Policy
+              </DialogTitle>
+            </div>
+            <DialogDescription className="text-sm text-champagne/80">
+              Please review and agree before completing your order of{" "}
+              <span className="font-semibold text-ivory">{formatINR(breakdown.total)}</span>.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="mt-2 space-y-3 border border-champagne/20 bg-champagne/5 p-4 text-xs leading-relaxed text-champagne/90">
+            <p>
+              <strong className="text-ivory">No Refund / No Return Policy:</strong> Sarees cannot be
+              returned or refunded after delivery for change of mind or color preference.
+            </p>
+            <p>
+              <strong className="text-ivory">48-Hour Damaged-Item Exchange Only:</strong> Every
+              piece is checked and video-recorded at our atelier before shipping. Exchanges are
+              accepted only within <strong>48 hours of delivery</strong> if a damaged or wrong saree
+              arrives, verified by uploading a <strong>continuous, uncut unboxing video</strong> on
+              your order page (with tags and original packaging intact).
+            </p>
+            <p>
+              If a verified damaged piece is out of stock, a full refund is issued within 5–7
+              business days. Once marked shipped, orders cannot be cancelled.{" "}
+              <a
+                href="/refunds"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-amber underline underline-offset-4"
+              >
+                Read full policy
+              </a>
+              .
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPolicyAgreed(!policyAgreed)}
+            className="mt-2 flex w-full items-start gap-3 border border-amber/40 bg-amber/5 p-3 text-left transition-colors hover:bg-amber/10"
+          >
+            {policyAgreed ? (
+              <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
+            ) : (
+              <Square className="mt-0.5 h-4 w-4 shrink-0 text-champagne/65" />
+            )}
+            <span className="text-xs leading-snug text-champagne/95">
+              I agree to Rivaaz&apos;s <strong>no-refund policy</strong> and understand that
+              exchanges are accepted only within 48 hours for damaged or wrong items with an uncut
+              unboxing video.
+            </span>
+          </button>
+
+          <DialogFooter className="mt-4 flex gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="hairline"
+              size="sm"
+              onClick={() => setPolicyDialogOpen(false)}
+              disabled={busy}
+            >
+              Go Back
+            </Button>
+            <Button
+              type="button"
+              variant="gold"
+              size="sm"
+              disabled={!policyAgreed || busy}
+              onClick={() => void confirmAndSubmitOrder()}
+              className="border-amber bg-amber text-espresso-deep hover:bg-amber/90 disabled:opacity-50"
+            >
+              {method === "cod"
+                ? "Agree & Place Order"
+                : `Agree & Pay ${formatINR(breakdown.total)}`}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageShell>
   );
 }

@@ -635,8 +635,8 @@ function AccountPage() {
                                 setReturnOpen(true);
                               }}
                             >
-                              <RotateCcw className="h-3.5 w-3.5 text-amber" /> Return (
-                              {eligibility.daysRemaining}d)
+                              <RotateCcw className="h-3.5 w-3.5 text-amber" /> Exchange (
+                              {eligibility.hoursRemaining}h left)
                             </Button>
                           )}
                         </div>
